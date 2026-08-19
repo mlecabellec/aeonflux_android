@@ -1,0 +1,114 @@
+@startuml
+' Data Layer Entity-DAO diagram
+!define Table(name,desc) class name as "desc" << (T,#FFAAAA) >>
+!define DAO(name) class name << (D,#AAFFAA) >>
+
+' Entities
+Table(SourceEntity, "sources") {
+  +String id <<PK>>
+  +String url
+  +String title
+  +String description
+  +String iconUrl
+  +String label
+  +String sourceType
+  +int refreshIntervalMinutes
+  +Long lastRefreshedAt
+  +int isContributedToGae
+  +String cronExpression
+  +String lastFetchStatus
+  +Long nextFetchTimestamp
+}
+
+Table(ArticleEntity, "articles") {
+  +String id <<PK>>
+  +String sourceId <<FK>>
+  +String guid
+  +String title
+  +String contentRaw
+  +String contentCleaned
+  +String author
+  +long publishedAt
+  +String url
+  +int isRead
+  +int isNew
+  +int isBookmarked
+  +String mediaUrl
+  +Long mediaDurationMs
+  +long playbackPositionMs
+  +int isDownloaded
+  +String localMediaPath
+  +String cachedHtmlPath
+  +String aiSummary
+  +String transcriptText
+}
+
+Table(LabelEntity, "labels") {
+  +String id <<PK>>
+  +String name <<unique>>
+  +String color
+}
+
+Table(KeywordEntity, "keywords") {
+  +String id <<PK>>
+  +String keyword <<unique>>
+}
+
+Table(SettingEntity, "settings") {
+  +String key <<PK>>
+  +String value
+}
+
+Table(PropertyEntity, "properties") {
+  +long id <<PK,auto>>
+  +String entityType
+  +String entityId
+  +String propertyKey
+  +String propertyValue
+  +String dataType
+}
+
+Table(ArticleLabelCrossRef, "article_labels") {
+  +String articleId <<PK,Fk>>
+  +String labelId <<PK,Fk>>
+}
+
+Table(ArticleKeywordCrossRef, "article_keywords") {
+  +String articleId <<PK,Fk>>
+  +String keywordId <<PK,Fk>>
+}
+
+Table(SourceSecretEntity, "source_secrets") {
+  +String sourceId <<PK,Fk>>
+  +String secretKey <<PK>>
+  +String encryptedValue
+  +String iv
+}
+
+' Relationships
+SourceEntity "1" -- "*" ArticleEntity : "has"
+ArticleEntity "*" -- "*" ArticleLabelCrossRef : "labelled_by"
+LabelEntity "1" -- "*" ArticleLabelCrossRef : "labels"
+ArticleEntity "*" -- "*" ArticleKeywordCrossRef : "tagged_by"
+KeywordEntity "1" -- "*" ArticleKeywordCrossRef : "keywords"
+SourceEntity "1" -- "*" SourceSecretEntity : "stores"
+
+' DAOs
+DAO(SourceDao)
+DAO(ArticleDao)
+DAO(LabelDao)
+DAO(KeywordDao)
+DAO(PropertyDao)
+DAO(SettingDao)
+DAO(SecretDao)
+
+SourceDao --> SourceEntity
+ArticleDao --> ArticleEntity
+LabelDao --> LabelEntity
+LabelDao --> ArticleLabelCrossRef
+KeywordDao --> KeywordEntity
+KeywordDao --> ArticleKeywordCrossRef
+PropertyDao --> PropertyEntity
+SettingDao --> SettingEntity
+SecretDao --> SourceSecretEntity
+@enduml

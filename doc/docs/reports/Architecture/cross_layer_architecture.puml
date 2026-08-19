@@ -1,0 +1,44 @@
+@startuml
+' Define packages for each layer
+package "UI Layer" as UI {
+  [MainActivity]
+  [UI ViewModel]
+}
+package "Data Layer" as Data {
+  [FeedRepository]
+  [UseCases]
+}
+package "Networking Layer" as Net {
+  [Retrofit API]
+  [Network Service]
+}
+package "Persistence Layer" as Pers {
+  [Room Database]
+  [FeedDao]
+}
+package "Media Layer" as Media {
+  [PlaybackService]
+  [MediaSession]
+}
+
+' Define gateways
+interface "UI→Data Gateway" as UIDataGW
+interface "Data→Persistence Gateway" as DataPersGW
+interface "Network→Persistence Gateway" as NetPersGW
+interface "Media→UI Gateway" as MediaUIGW
+
+' Connections
+UI --> UIDataGW : uses
+UIDataGW --> Data : calls
+Data --> DataPersGW : accesses
+DataPersGW --> Pers : reads/writes
+Net --> NetPersGW : syncs
+NetPersGW --> Pers : updates
+Media --> MediaUIGW : notifies
+MediaUIGW --> UI : updates UI
+
+' Error propagation paths (dashed red lines)
+NetPersGW ..> UI : "Network error" <<error>>
+DataPersGW ..> UI : "Data missing" <<error>>
+MediaUIGW ..> UI : "Playback error" <<error>>
+@enduml

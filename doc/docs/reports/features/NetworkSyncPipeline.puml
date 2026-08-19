@@ -1,0 +1,33 @@
+@startuml
+actor System
+participant "WorkManager" as WM
+participant "RssFetchWorker" as Worker
+participant "DatabaseService" as DB
+participant "HttpURLConnection" as HTTP
+participant "RssFeedParser" as Parser
+
+System -> WM : schedule PeriodicWorkRequest
+activate WM
+WM -> Worker : start doWork()
+activate Worker
+Worker -> DB : getAllSources()
+DB --> Worker : List<SourceEntity>
+loop over sources
+    Worker -> Worker : validate URL
+    alt valid URL
+        Worker -> HTTP : GET source.url
+        HTTP --> Worker : InputStream
+        Worker -> Parser : parseFeedItems(stream, source.id)
+        Parser --> Worker : List<ArticleEntity>
+        loop over articles
+            Worker -> DB : insertArticle(article)
+        end
+        Worker -> DB : updateSource(status, lastRefreshedAt)
+    else invalid URL
+        Worker -> DB : updateSource(errorStatus)
+    end
+end
+Worker --> WM : Result.success()
+deactivate Worker
+deactivate WM
+@enduml

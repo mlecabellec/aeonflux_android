@@ -1,0 +1,38 @@
+@startuml
+actor User
+participant "ImportOpmlActivity" as Import
+participant "OpmlParser" as Parser
+participant "OpmlTreeFlattener" as Flattener
+participant "DatabaseService" as DB
+participant "HttpURLConnection" as HTTP
+participant "RssFeedParser" as RSSParser
+
+User -> Import : select OPML file
+Import -> Import : onFileSelected(uri)
+Import -> Import : open InputStream
+Import -> Parser : parse(inputStream)
+Parser --> Import : List<OpmlItem>
+Import -> Flattener : extractAllFeeds(items)
+Flattener --> Import : List<OpmlItem> feeds
+loop for each OpmlItem feed
+    Import -> DB : getSourceByUrl(feed.xmlUrl)
+    alt duplicate exists
+        Import -> Import : skip
+    else not duplicate
+        Import -> DB : insertSource(source)
+        alt feed has category
+            Import -> DB : insertLabel(label)
+        end
+        note right of Import : background fetch of feed
+        Import -> HTTP : GET feed.xmlUrl
+        HTTP --> Import : InputStream
+        Import -> RSSParser : parseFeedItems(stream, sourceId)
+        RSSParser --> Import : List<ArticleEntity>
+        loop for each article
+            Import -> DB : insertArticle(article)
+        end
+        Import -> Import : log imported
+    end
+end
+User <-- Import : import completed (toast)
+@enduml

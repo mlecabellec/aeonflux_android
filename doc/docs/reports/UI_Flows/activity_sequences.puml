@@ -1,0 +1,45 @@
+@startuml ActivitySequences
+
+' MainActivity article selection sequence
+actor User
+participant MainActivity
+participant DatabaseService as DB
+participant LiveData<ArticleEntity> as LiveData
+participant ItemViewActivity
+
+User -> MainActivity : Click article item
+MainActivity -> ItemViewActivity : startActivity(intent extras)
+ItemViewActivity -> DB : Injected DatabaseService
+ItemViewActivity -> DB : updateReadStatusAsync(id, isRead)
+activate DB
+DB --> ItemViewActivity : async confirmation (none)
+deactivate DB
+
+' ItemViewActivity media button detection
+ItemViewActivity -> ItemViewActivity : detectAndWireMediaButtons()
+ItemViewActivity -> URLContentDetector : detectMediaTypeAsync(url)
+URLContentDetector --> ItemViewActivity : MediaType callback
+alt MediaType = AUDIO
+    ItemViewActivity -> AudioPlaybackActivity : startActivity(intent)
+else MediaType = VIDEO
+    ItemViewActivity -> VideoPlaybackActivity : startActivity(intent)
+end
+
+' AudioPlaybackActivity playback flow
+User -> AudioPlaybackActivity : Press Play
+AudioPlaybackActivity -> PlayerEngine : prepare(url)
+activate PlayerEngine
+PlayerEngine --> AudioPlaybackActivity : onPrepared()
+AudioPlaybackActivity -> PlayerEngine : play()
+AudioPlaybackActivity -> WhisperEngine : generateTranscript()
+deactivate PlayerEngine
+
+' VideoPlaybackActivity playback flow
+User -> VideoPlaybackActivity : Press Play
+VideoPlaybackActivity -> PlayerEngine : prepare(url)
+activate PlayerEngine
+PlayerEngine --> VideoPlaybackActivity : onPrepared()
+VideoPlaybackActivity -> PlayerEngine : play()
+deactivate PlayerEngine
+
+@enduml

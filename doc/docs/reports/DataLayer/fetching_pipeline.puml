@@ -1,0 +1,35 @@
+@startuml
+!include <plantuml/stdlib>
+
+package "Network" {
+  [Raw URL] as URL
+  URL --> RssFetchWorker : HTTP GET
+}
+
+package "Worker" {
+  class RssFetchWorker {
+    +doWork()
+    +fetchAndSeedSource(SourceEntity)
+  }
+}
+
+package "Parser" {
+  class RssFeedParser {
+    +parseFeedItems(InputStream, String): List<ArticleEntity>
+  }
+}
+
+package "Database" {
+  class DatabaseService {
+    +insertArticle(ArticleEntity)
+    +updateSource(SourceEntity)
+  }
+  DatabaseService --> ArticleEntity : persist
+  DatabaseService --> SourceEntity : update status
+}
+
+URL --> RssFetchWorker : fetch URL
+RssFetchWorker --> RssFeedParser : stream
+RssFeedParser --> DatabaseService : article list
+RssFetchWorker --> DatabaseService : source status update
+@enduml

@@ -1,0 +1,50 @@
+@startuml
+title Media Engine Class Hierarchy
+
+interface PlayerEngine {
+  +prepare(Context, Uri)
+  +setSurfaceHolder(SurfaceHolder)
+  +setSurface(Surface)
+  +play()
+  +pause()
+  +seekTo(long)
+  +setSpeed(float)
+  +getCurrentPosition(): long
+  +getDuration(): long
+  +isPlaying(): boolean
+  +release()
+  +setListener(PlayerListener)
+}
+
+class MediaPlayerEngine {
+  - MediaPlayer mediaPlayer
+  - PlayerListener listener
+  - float currentSpeed
+  - boolean isPrepared
+}
+
+class PlaybackService {
+  - MediaLibrarySession mediaSession
+  - ExoPlayer player
+}
+
+class MediaNotificationHelper {
+  +buildMediaNotification(...)
+  +showMediaNotification(...)
+  +cancelNotification(...)
+}
+
+interface PlayerListener {
+  +onPrepared()
+  +onCompletion()
+  +onError(int, int, String)
+  +onBufferingUpdate(int)
+}
+
+PlayerEngine <|.. MediaPlayerEngine : implements
+MediaPlayerEngine ..> PlayerListener : uses
+MediaPlayerEngine ..> MediaPlayer : uses
+PlaybackService ..> ExoPlayer : uses
+PlaybackService ..> MediaLibrarySession : uses
+MediaNotificationHelper ..> Notification : creates
+@enduml

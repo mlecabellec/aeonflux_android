@@ -1,0 +1,20 @@
+@startuml
+skinparam state {
+  BackgroundColor<<Idle>> #EFEFEF
+  BackgroundColor<<Active>> #DFF0D8
+}
+[*] --> Idle : App start
+Idle --> FilePicker : User taps "Import OPML"
+FilePicker --> Parsing : File selected
+Parsing --> Flattening : Parse OPML XML
+Flattening --> InsertingSources : Extract feed items
+InsertingSources --> SourceInserted : Insert SourceEntity (DatabaseService.insertSource)
+SourceInserted --> LabelCheck : Check for category label
+LabelCheck --> LabelInserted : Insert LabelEntity (if needed)
+LabelInserted --> FetchInitial : Executors.newSingleThreadExecutor() fetch feed
+FetchInitial --> ArticlesInserted : Insert fetched ArticleEntity(s)
+ArticlesInserted --> NextItem : Loop for next feed item
+NextItem --> InsertingSources : [more feeds]
+InsertingSources --> Completed : No more feeds
+Completed --> Idle : Import complete
+@enduml

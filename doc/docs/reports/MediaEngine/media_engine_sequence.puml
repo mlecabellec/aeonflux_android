@@ -1,0 +1,38 @@
+@startuml
+title Whisper Transcription Sequence Diagram
+actor User
+participant "WhisperTranscriptEngine" as Engine
+participant "AudioSilenceDetector" as VAD
+participant "PcmAudioExtractor" as Extractor
+participant "WhisperNativeBridge" as Bridge
+participant "Native C++ (whisper.cpp)" as Native
+
+User -> Engine: request generateTranscript(audioUrl, duration)
+activate Engine
+Engine -> Extractor: extractChunkPcm(audioUrl, startMs, endMs)
+note right of Extractor: decode only requested window
+activate Extractor
+Extractor --> Engine: PcmAudioBuffer(samples)
+deactivate Extractor
+Engine -> VAD: detectSentencesAndSplit(duration)
+activate VAD
+VAD --> Engine: List<AudioSegment>
+deactivate VAD
+loop for each AudioSegment (max 30)
+    Engine -> Extractor: extractChunkPcm(audioUrl, segment.startMs, segment.endMs)
+    activate Extractor
+    Extractor --> Engine: PcmAudioBuffer(chunkSamples)
+    deactivate Extractor
+    Engine -> Bridge: transcribePcm(chunkSamples, languageTag)
+    activate Bridge
+    Bridge -> Native: nativeTranscribePcm(contextPtr, chunkSamples, languageTag)
+    activate Native
+    Native --> Bridge: decodedText
+    deactivate Native
+    Bridge --> Engine: decodedText
+    deactivate Bridge
+    Engine -> Engine: create AudioTranscriptLine
+end
+Engine --> User: List<AudioTranscriptLine>
+deactivate Engine
+@enduml

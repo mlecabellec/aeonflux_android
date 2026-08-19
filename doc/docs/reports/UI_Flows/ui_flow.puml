@@ -1,0 +1,67 @@
+@startuml
+skinparam defaultFontName Helvetica
+
+' Define activities as states
+state MainActivity {
+  :Article List;
+  :Navigation Drawer;
+}
+state ItemViewActivity {
+  :Article Details;
+  :Action Buttons;
+}
+state AudioPlaybackActivity {
+  :Audio Controls;
+  :Karaoke Transcript;
+}
+state VideoPlaybackActivity {
+  :Video Surface;
+  :Playback Controls;
+}
+state WebViewActivity {
+  :Embedded WebView;
+}
+state PrivateWebViewActivity {
+  :Private WebView (no JS);
+}
+state AboutActivity {
+  :Static About Page;
+}
+state SettingsActivity {
+  :Preferences;
+}
+state ImportOpmlActivity {
+  :OPML Import UI;
+}
+state ExportOpmlActivity {
+  :OPML Export UI;
+}
+state AddSourceActivity {
+  :Add Source Form;
+}
+
+' Transitions
+MainActivity --> ItemViewActivity : select article\n(click)
+ItemViewActivity --> AudioPlaybackActivity : play audio
+ItemViewActivity --> VideoPlaybackActivity : play video
+ItemViewActivity --> WebViewActivity : open embedded webview
+ItemViewActivity --> PrivateWebViewActivity : open private webview
+MainActivity --> SettingsActivity : drawer menu
+MainActivity --> AboutActivity : drawer menu
+MainActivity --> ImportOpmlActivity : drawer > Import OPML
+MainActivity --> ExportOpmlActivity : drawer > Export OPML
+MainActivity --> AddSourceActivity : drawer > Add Source
+
+' Back navigation (default Android back)
+ItemViewActivity --> MainActivity : back
+AudioPlaybackActivity --> ItemViewActivity : back
+VideoPlaybackActivity --> ItemViewActivity : back
+WebViewActivity --> ItemViewActivity : back
+PrivateWebViewActivity --> ItemViewActivity : back
+SettingsActivity --> MainActivity : back
+AboutActivity --> MainActivity : back
+ImportOpmlActivity --> MainActivity : back
+ExportOpmlActivity --> MainActivity : back
+AddSourceActivity --> MainActivity : back
+
+@enduml

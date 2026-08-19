@@ -1,0 +1,32 @@
+@startuml
+title Audio Playback + Transcription Integration Flow
+
+actor User
+participant "AudioPlaybackActivity" as UI
+participant "DatabaseService" as DB
+participant "MediaPlayerEngine" as Engine
+participant "WhisperTranscriptEngine" as Whisper
+
+User -> UI : Click Play/Pause button
+UI -> Engine : playerEngine.play()/pause()
+activate Engine
+Engine -> UI : onPrepared() (via PlayerListener)
+UI -> DB : query ArticleEntity (metadata, transcriptText, playbackPositionMs)
+activate DB
+DB --> UI : ArticleEntity
+deactivate DB
+UI -> Engine : start progress updater & UI updates
+UI -> Whisper : updateTranscriptDisplay(0)
+activate Whisper
+Whisper -> Whisper : VAD detectSentencesAndSplit()
+Whisper -> Whisper : extractChunkPcm() per segment
+Whisper -> Whisper : whisperBridge.transcribePcm()
+Whisper --> UI : SegmentCallback lines
+UI -> UI : TranscriptAdapter.setLines()
+UI -> DB : update ArticleEntity.transcriptText (on completion)
+activate DB
+DB --> UI : notifyUpdated()
+deactivate DB
+deactivate Whisper
+deactivate Engine
+@enduml
