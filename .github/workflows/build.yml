@@ -18,7 +18,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Set up JDK 17
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           java-version: '17'
           distribution: 'temurin'
@@ -43,7 +43,18 @@ jobs:
       - name: Run Unit Tests
         run: ./gradlew testDebugUnitTest
 
+      - name: Prepare Upload Keystore (Production Secret or Ephemeral CI Dummy)
+        env:
+          AEONFLUX_KEYSTORE_BASE64: ${{ secrets.AEONFLUX_KEYSTORE_BASE64 }}
+        run: |
+          chmod +x ./helpers/manage_keystore.sh
+          ./helpers/manage_keystore.sh decode-ci
+
       - name: Build Release App Bundle (AAB)
+        env:
+          AEONFLUX_KEYSTORE_PASSWORD: ${{ secrets.AEONFLUX_KEYSTORE_PASSWORD }}
+          AEONFLUX_KEY_ALIAS: ${{ secrets.AEONFLUX_KEY_ALIAS }}
+          AEONFLUX_KEY_PASSWORD: ${{ secrets.AEONFLUX_KEY_PASSWORD }}
         run: ./gradlew bundleRelease
 
       - name: Verify CS-0040 Google Play Compliance & 16 KB ELF Alignment
@@ -75,7 +86,7 @@ jobs:
           token: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Set up Java (required for PlantUML)
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           java-version: '21'
           distribution: 'temurin'
@@ -89,13 +100,13 @@ jobs:
       - name: Install System Dependencies (PlantUML, Pango, Cairo)
         run: |
           sudo apt-get update
-          sudo apt-get install -y plantuml libpango-1.0-0 libharfbuzz0b libpangoft2-1.0-0 libjpeg-dev libopenjp2-7-dev libffi-dev
+          sudo apt-get install -y plantuml graphviz libcairo2 libpango-1.0-0 libharfbuzz0b libpangoft2-1.0-0 libjpeg-dev libopenjp2-7-dev libffi-dev
 
-      - name: Install Python Dependencies
+      - name: Install Python Dependencies (from mkdocs-kit pyproject.toml)
         run: |
           pip install --upgrade pip
           pip install "setuptools<82.0.0"
-          pip install mkdocs mkdocs-material weasyprint wireviz nwdiag bit_field
+          pip install ./mkdocs-kit
 
       - name: Build Documentation
         run: |

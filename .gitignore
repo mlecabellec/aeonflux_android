@@ -19,6 +19,8 @@ local.properties
 /.cache/
 /doc/site/
 /doc/documentation.pdf
+/doc/documentation.docx
+/doc/mkdocs-kit.log
 
 # Python cache
 __pycache__/

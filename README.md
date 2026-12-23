@@ -64,6 +64,6 @@ aeonflux_android/
 2. Sync the project with Gradle files.
 3. Build and run the `app` module on a device or emulator.
 
-## License
+## License & Privacy
 
-This project is licensed under the Apache License 2.0. See the [LICENSE](LICENSE) file for details.
+This project is **free and open-source forever**, licensed under the Apache License 2.0. See [LICENSE](LICENSE) and [PRIVACY_POLICY.md](PRIVACY_POLICY.md) (zero ads, zero personal data collection/communication/export, zero health data).

@@ -45,6 +45,7 @@ nav:
       - Administrative & Play Console Guide: publication/administrative_guide.md
       - Technical Requirements: publication/technical_requirements.md
       - Codebase Audit Report: publication/audit_report.md
+      - Play Console Declarations: publication/play_console_declarations.md
       - Privacy Policy: publication/privacy_policy.md
   - Project Management:
       - Milestones: project/milestones/README.md

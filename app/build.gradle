@@ -41,24 +41,111 @@ task checkstyleCheck(type: Checkstyle) {
     }
 }
 
-// [CS-0040.7] Load externalized upload keystore configuration from git-ignored keystore.properties or env vars
-def keystorePropsFile = rootProject.file('keystore.properties')
+// [CS-0040.7] Keystore resolution order:
+//   1. Explicit env vars (AEONFLUX_KEYSTORE_FILE, AEONFLUX_KEYSTORE_PASSWORD, AEONFLUX_KEY_ALIAS, AEONFLUX_KEY_PASSWORD)
+//   2. Git-ignored local keystore.properties in project root
+//   3. Parent-directory keystore outside git repo (../aeonflux-keystore/keystore.properties)
+//   4. Automatic ephemeral dummy keystore in app/build/tmp/dummy-keystore/ for batch/CI builds
+//      (blocked when -Paeonflux.requireRealKeystore=true or AEONFLUX_REQUIRE_REAL_KEYSTORE=true)
+def requireRealKeystore = (project.findProperty('aeonflux.requireRealKeystore')?.toString()?.toBoolean() ?: false) ||
+    'true'.equalsIgnoreCase(System.getenv('AEONFLUX_REQUIRE_REAL_KEYSTORE') ?: 'false')
+
+def localKeystorePropsFile = rootProject.file('keystore.properties')
+def parentKeystoreDirPath = System.getenv('AEONFLUX_KEYSTORE_DIR') ?: new File(rootProject.projectDir.parentFile, 'aeonflux-keystore').absolutePath
+def parentKeystorePropsFile = new File(parentKeystoreDirPath, 'keystore.properties')
 def keystoreProps = new Properties()
-if (keystorePropsFile.exists()) {
-    keystorePropsFile.withInputStream { stream ->
-        keystoreProps.load(stream)
-    }
+def keystoreSourceLabel = 'NONE'
+
+if (localKeystorePropsFile.exists()) {
+    localKeystorePropsFile.withInputStream { stream -> keystoreProps.load(stream) }
+    keystoreSourceLabel = "local (${localKeystorePropsFile.name})"
+} else if (parentKeystorePropsFile.exists()) {
+    parentKeystorePropsFile.withInputStream { stream -> keystoreProps.load(stream) }
+    keystoreSourceLabel = "parent (${parentKeystorePropsFile.absolutePath})"
 }
-def releaseStoreFilePath = keystoreProps.getProperty('storeFile') ?: System.getenv('AEONFLUX_KEYSTORE_FILE')
-def releaseStorePassword = keystoreProps.getProperty('storePassword') ?: System.getenv('AEONFLUX_KEYSTORE_PASSWORD')
-def releaseKeyAlias = keystoreProps.getProperty('keyAlias') ?: System.getenv('AEONFLUX_KEY_ALIAS')
-def releaseKeyPassword = keystoreProps.getProperty('keyPassword') ?: System.getenv('AEONFLUX_KEY_PASSWORD')
-def hasReleaseSigning = releaseStoreFilePath != null &&
-    !releaseStoreFilePath.trim().isEmpty() &&
-    rootProject.file(releaseStoreFilePath).exists() &&
+
+def releaseStoreFilePath = System.getenv('AEONFLUX_KEYSTORE_FILE') ?: keystoreProps.getProperty('storeFile')
+def releaseStorePassword = System.getenv('AEONFLUX_KEYSTORE_PASSWORD') ?: keystoreProps.getProperty('storePassword')
+def releaseKeyAlias = System.getenv('AEONFLUX_KEY_ALIAS') ?: keystoreProps.getProperty('keyAlias')
+def releaseKeyPassword = System.getenv('AEONFLUX_KEY_PASSWORD') ?: keystoreProps.getProperty('keyPassword')
+
+if (System.getenv('AEONFLUX_KEYSTORE_FILE') != null && !System.getenv('AEONFLUX_KEYSTORE_FILE').trim().isEmpty()) {
+    keystoreSourceLabel = 'environment variables'
+}
+
+def resolveStoreFile = { String path ->
+    if (path == null || path.trim().isEmpty()) {
+        return null
+    }
+    def candidate = new File(path)
+    return candidate.isAbsolute() ? candidate : rootProject.file(path)
+}
+
+def resolvedStoreFile = resolveStoreFile(releaseStoreFilePath)
+def hasRealReleaseSigning = resolvedStoreFile != null &&
+    resolvedStoreFile.exists() &&
     releaseStorePassword != null &&
     releaseKeyAlias != null &&
     releaseKeyPassword != null
+
+def usingDummyKeystore = false
+if (!hasRealReleaseSigning) {
+    if (requireRealKeystore) {
+        throw new GradleException(
+            "[CS-0040.7] Real production keystore required (aeonflux.requireRealKeystore=true), but none found.\n" +
+            "Run './helpers/manage_keystore.sh create' to provision ../aeonflux-keystore/aeonflux-upload.jks."
+        )
+    }
+    def dummyDir = new File(project.buildDir, 'tmp/dummy-keystore')
+    def dummyFile = new File(dummyDir, 'aeonflux-dummy.jks')
+    def dummyAlias = 'aeonflux-dummy'
+    def dummyPass = 'aeonflux-dummy-not-for-play'
+    if (!dummyFile.exists()) {
+        dummyDir.mkdirs()
+        def javaHome = System.getenv('JAVA_HOME') ?: System.getProperty('java.home')
+        def keytoolExe = new File(javaHome, 'bin/keytool').exists() ? new File(javaHome, 'bin/keytool').absolutePath : 'keytool'
+        def proc = [
+            keytoolExe, '-genkeypair',
+            '-storetype', 'PKCS12',
+            '-keystore', dummyFile.absolutePath,
+            '-storepass', dummyPass,
+            '-alias', dummyAlias,
+            '-keypass', dummyPass,
+            '-keyalg', 'RSA',
+            '-keysize', '2048',
+            '-validity', '365',
+            '-dname', 'CN=AeonFlux CI Dummy, OU=CI Batch Build, O=AeonFlux, C=FR'
+        ].execute()
+        proc.waitFor()
+        if (proc.exitValue() != 0) {
+            logger.warn("[CS-0040.7] Failed to auto-generate dummy keystore via keytool (exit=${proc.exitValue()}).")
+        }
+    }
+    if (dummyFile.exists()) {
+        resolvedStoreFile = dummyFile
+        releaseStorePassword = dummyPass
+        releaseKeyAlias = dummyAlias
+        releaseKeyPassword = dummyPass
+        usingDummyKeystore = true
+        keystoreSourceLabel = "DUMMY EPHEMERAL (${dummyFile.absolutePath})"
+    }
+}
+
+def hasReleaseSigning = resolvedStoreFile != null &&
+    resolvedStoreFile.exists() &&
+    releaseStorePassword != null &&
+    releaseKeyAlias != null &&
+    releaseKeyPassword != null
+
+if (usingDummyKeystore) {
+    logger.warn("==============================================================================")
+    logger.warn(" [CS-0040.7] SIGNING RELEASE WITH EPHEMERAL DUMMY KEYSTORE (BATCH / CI MODE)")
+    logger.warn(" -> DO NOT upload a dummy-signed bundle to Google Play!")
+    logger.warn(" -> Create a real parent keystore with: ./helpers/manage_keystore.sh create")
+    logger.warn("==============================================================================")
+} else if (hasReleaseSigning) {
+    logger.lifecycle("[CS-0040.7] Release signing configured from ${keystoreSourceLabel}: ${resolvedStoreFile.absolutePath} (alias=${releaseKeyAlias})")
+}
 
 android {
     namespace 'com.aeonflux.app'
@@ -102,7 +189,7 @@ android {
     signingConfigs {
         release {
             if (hasReleaseSigning) {
-                storeFile rootProject.file(releaseStoreFilePath)
+                storeFile resolvedStoreFile
                 storePassword releaseStorePassword
                 keyAlias releaseKeyAlias
                 keyPassword releaseKeyPassword

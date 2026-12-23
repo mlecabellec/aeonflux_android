@@ -1,0 +1,6 @@
+Question ID,Response ID,Response value,Optional,Question description
+PSL_DATA_COLLECTION_COLLECTS_PERSONAL_DATA,,FALSE,false,Does your app collect or share any of the required user data types?
+PSL_DATA_COLLECTION_ENCRYPTED_IN_TRANSIT,,TRUE,true,Is all of the user data collected by your app encrypted in transit? (Not applicable when no data is collected; HTTPS enforced via network_security_config.xml)
+PSL_DATA_COLLECTION_USER_DATA_DELETION,,FALSE,true,Do you provide a way for users to request that their data is deleted? (Not applicable: no user data is collected off-device)
+PSL_ACCOUNT_CREATION,,FALSE,true,Does your app allow users to create an account?
+PSL_INDEPENDENT_SECURITY_REVIEW,,FALSE,true,Committed to follow Play Families / independent security review badge?

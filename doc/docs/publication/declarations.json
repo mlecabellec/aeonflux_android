@@ -1,0 +1,59 @@
+{
+  "schema_version": "1.0.0",
+  "updated_at": "2026-12-23",
+  "application_id": "com.aeonflux.app",
+  "app_name": "AeonFlux",
+  "license": "Apache-2.0",
+  "distribution": {
+    "type": "app",
+    "free_forever": true,
+    "open_source_forever": true,
+    "in_app_purchases": false,
+    "subscriptions": false
+  },
+  "declarations": {
+    "ads": false,
+    "advertising_id_used": false,
+    "app_access_restricted": false,
+    "personal_data_collected": false,
+    "personal_data_communicated": false,
+    "personal_data_shared": false,
+    "personal_data_exported": false,
+    "health_data_collected_or_processed": false,
+    "financial_features": false,
+    "government_app": false,
+    "news_publisher_app": false,
+    "foreground_services_declared": false,
+    "audience": {
+      "developer_intent": "No artificial audience limitation (general audience)",
+      "recommended_play_console_age_groups": ["13-15", "16-17", "18+"],
+      "families_policy_note": "Under-13 selection triggers Google Play Families Policy restrictions on unrestricted third-party WebViews."
+    },
+    "iarc_content_rating": {
+      "category": "Utility, Productivity, Communication, or Other",
+      "violence": false,
+      "sexual_content": false,
+      "profanity": false,
+      "gambling": false,
+      "controlled_substances": false,
+      "unrestricted_web_access": true
+    }
+  },
+  "privacy_policy": {
+    "repo_root_file": "PRIVACY_POLICY.md",
+    "docs_file": "doc/docs/publication/privacy_policy.md",
+    "public_https_url_status": "PENDING_OWNER_HOSTING"
+  },
+  "temporary_graphic_assets": {
+    "keywords": ["news", "feeds", "flow"],
+    "directory": "doc/docs/publication/assets",
+    "app_icon": "doc/docs/publication/assets/play_store_icon_512x512.png",
+    "feature_graphic": "doc/docs/publication/assets/feature_graphic_1024x500.png",
+    "phone_screenshots": [
+      "doc/docs/publication/assets/screenshot_01_news_stream_1080x1920.png",
+      "doc/docs/publication/assets/screenshot_02_feeds_groups_1080x1920.png",
+      "doc/docs/publication/assets/screenshot_03_private_reader_1080x1920.png",
+      "doc/docs/publication/assets/screenshot_04_podcast_whisper_1080x1920.png"
+    ]
+  }
+}
