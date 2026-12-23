@@ -113,62 +113,67 @@
 <body>
 
     <div class="header-card">
-        <h1 class="app-title">AeonFlux Android Client</h1>
-        <p class="app-subtitle">Industrial Infrastructure & News Reader Client Platform</p>
-        <span class="badge">Version 1.0.0 (Build 20260809)</span>
+        <h1 class="app-title">AeonFlux</h1>
+        <p class="app-subtitle">Offline-First RSS Reader &amp; Podcast Client</p>
+        <span class="badge">Version 1.0.0 • Apache License 2.0</span>
     </div>
 
     <div class="section-title">Application Overview</div>
     <p>
-        AeonFlux is a high-performance, reactive Android client featuring offline Room database synchronization, OPML feed ingestion, background WorkManager RSS fetching, embedded/private browser engines, and dynamic media playback with on-device Vosk speech-to-text karaoke transcription.
+        AeonFlux is an offline-first Android RSS reader and podcast client featuring local Room database persistence, OPML feed import/export, background WorkManager synchronization, embedded and hardened Private WebViews, and audio/video playback with 100% on-device OpenAI Whisper (whisper.cpp) speech-to-text transcription.
     </p>
 
-    <div class="section-title">Third-Party Open Source Software & Licenses</div>
+    <div class="section-title">Privacy Commitment</div>
+    <p>
+        AeonFlux requires no account, contains no advertisements, and collects no analytics or personal telemetry. All subscriptions, articles, settings, and transcripts remain strictly on your device. Network connections are made directly to the RSS feeds and media URLs you configure.
+    </p>
+
+    <div class="section-title">Third-Party Open Source Software &amp; Licenses</div>
 
     <div class="dep-card">
-        <div class="dep-name">OpenAI Whisper Engine (whisper.cpp)</div>
-        <div class="dep-meta">Author: OpenAI & whisper.cpp Community</div>
-        <div class="dep-meta">Purpose: 100% On-device, neural speech-to-text base model (ggml-base.bin) transcript engine.</div>
+        <div class="dep-name">OpenAI Whisper &amp; whisper.cpp (ggml)</div>
+        <div class="dep-meta">Author: OpenAI &amp; Georgi Gerganov / whisper.cpp Contributors</div>
+        <div class="dep-meta">Purpose: 100% on-device neural speech-to-text inference engine.</div>
         <span class="dep-license">MIT License</span>
     </div>
 
     <div class="dep-card">
-        <div class="dep-name">Android Jetpack & Material Components</div>
-        <div class="dep-meta">Author: Google LLC & Android Open Source Project (AOSP)</div>
-        <div class="dep-meta">Purpose: AppCompat, RecyclerView, CardView, ViewBinding, WorkManager.</div>
+        <div class="dep-name">Android Jetpack &amp; Material Components</div>
+        <div class="dep-meta">Author: Google LLC &amp; Android Open Source Project (AOSP)</div>
+        <div class="dep-meta">Purpose: AppCompat, ConstraintLayout, RecyclerView, SwipeRefreshLayout, Lifecycle, WorkManager, Material Design.</div>
+        <span class="dep-license">Apache License 2.0</span>
+    </div>
+
+    <div class="dep-card">
+        <div class="dep-name">AndroidX Media3 / ExoPlayer</div>
+        <div class="dep-meta">Author: Google LLC &amp; Android Open Source Project (AOSP)</div>
+        <div class="dep-meta">Purpose: Native audio and video podcast playback engine and UI controls.</div>
         <span class="dep-license">Apache License 2.0</span>
     </div>
 
     <div class="dep-card">
         <div class="dep-name">Dagger Hilt</div>
         <div class="dep-meta">Author: Google LLC</div>
-        <div class="dep-meta">Purpose: Dependency Injection framework for Android components.</div>
+        <div class="dep-meta">Purpose: Compile-time dependency injection framework for Android components.</div>
         <span class="dep-license">Apache License 2.0</span>
     </div>
 
     <div class="dep-card">
         <div class="dep-name">Room Persistence Library</div>
         <div class="dep-meta">Author: Google LLC</div>
-        <div class="dep-meta">Purpose: Object-relational mapping (ORM) over SQLite database.</div>
+        <div class="dep-meta">Purpose: Local SQLite object-relational mapping and reactive LiveData queries.</div>
         <span class="dep-license">Apache License 2.0</span>
     </div>
 
     <div class="dep-card">
-        <div class="dep-name">DeepLearning4j & ND4J</div>
-        <div class="dep-meta">Author: Konduit Inc. & Eclipse Foundation</div>
-        <div class="dep-meta">Purpose: On-device tensor math & signal processing algorithms.</div>
+        <div class="dep-name">OkHttp, Retrofit &amp; Gson</div>
+        <div class="dep-meta">Author: Square, Inc. &amp; Google LLC</div>
+        <div class="dep-meta">Purpose: HTTP networking client and JSON serialization.</div>
         <span class="dep-license">Apache License 2.0</span>
-    </div>
-
-    <div class="dep-card">
-        <div class="dep-name">ZeroMQ / JZMQ</div>
-        <div class="dep-meta">Author: ZeroMQ Community & iMatix Corporation</div>
-        <div class="dep-meta">Purpose: Industrial Data-over-Sound transport protocol.</div>
-        <span class="dep-license">LGPLv3 / MPLv2</span>
     </div>
 
     <footer>
-        <p>© 2026 AeonFlux Platform Team. All rights reserved.</p>
+        <p>© 2026 AeonFlux Contributors. Licensed under the Apache License, Version 2.0.</p>
     </footer>
 
 </body>

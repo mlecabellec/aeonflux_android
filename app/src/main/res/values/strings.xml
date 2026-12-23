@@ -1,3 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  [CS-0010] [CS-0040.17] Application String Resources.
+  Reference: TSK-20261223-001
+-->
 <resources>
     <string name="app_name">AeonFlux</string>
     <string name="title_home">Home Feed</string>
@@ -11,4 +16,37 @@
     <string name="btn_cancel">Cancel</string>
     <string name="navigation_drawer_open">Open navigation drawer</string>
     <string name="navigation_drawer_close">Close navigation drawer</string>
+
+    <!-- WebView & Private WebView strings -->
+    <string name="title_web_view">Web View</string>
+    <string name="title_private_view">Private View</string>
+    <string name="prefix_private_view">Private: %1$s</string>
+    <string name="error_invalid_article_url">Invalid or unsupported article URL</string>
+    <string name="error_load_web_view">Failed to load web view</string>
+    <string name="error_load_private_web_view">Failed to launch private web view</string>
+    <string name="action_enable_js">Enable JavaScript</string>
+    <string name="action_disable_js">Disable JavaScript</string>
+    <string name="toast_js_enabled">JavaScript Enabled</string>
+    <string name="toast_js_disabled">JavaScript Disabled</string>
+    <string name="label_article_url">Article URL</string>
+    <string name="toast_url_copied">URL copied to clipboard</string>
+
+    <!-- About Activity strings -->
+    <string name="title_about">About AeonFlux</string>
+    <string name="error_load_about">Unable to load About information</string>
+
+    <!-- Settings Activity strings -->
+    <string name="title_settings">Settings</string>
+    <string name="settings_section_sync">Feed Synchronization</string>
+    <string name="settings_refresh_interval_label">Background Refresh Interval</string>
+    <string name="settings_sync_now">Sync Feeds Now</string>
+    <string name="settings_section_privacy">Privacy &amp; Storage</string>
+    <string name="settings_storage_info">All feeds, articles, and transcripts are stored locally on your device in an offline-first Room database.</string>
+    <string name="settings_clear_web_cache">Clear Browser Cache &amp; Cookies</string>
+    <string name="settings_section_info">Application Info</string>
+    <string name="settings_open_about">About &amp; Open Source Licenses</string>
+    <string name="toast_refresh_interval_saved">Refresh interval updated to %1$d minutes</string>
+    <string name="toast_sync_triggered">Background feed synchronization started</string>
+    <string name="toast_web_cache_cleared">WebView cache and cookies cleared</string>
+    <string name="toast_marked_read">Marked read: %1$s</string>
 </resources>

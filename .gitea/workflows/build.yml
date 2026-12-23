@@ -1,0 +1,52 @@
+# [CS-0010] [CS-0040] Reference: TSK-20261223-001 - Gitea Actions CI with Google Play Compliance Gate
+name: Android CI Build (Gitea)
+
+on:
+  push:
+    branches: [ "master", "main" ]
+  pull_request:
+    branches: [ "master", "main" ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: Build, Test & Verify Google Play Compliance (CS-0040)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Provision Android SDK 36, NDK 28.2 & CMake 3.22.1
+        run: |
+          if [ -z "${ANDROID_HOME:-}" ]; then
+            export ANDROID_HOME="$HOME/android-sdk"
+            mkdir -p "$ANDROID_HOME/cmdline-tools"
+            curl -fsSL https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip -o /tmp/cmdline-tools.zip
+            unzip -q /tmp/cmdline-tools.zip -d "$ANDROID_HOME/cmdline-tools"
+            mv "$ANDROID_HOME/cmdline-tools/cmdline-tools" "$ANDROID_HOME/cmdline-tools/latest"
+            echo "ANDROID_HOME=$ANDROID_HOME" >> "$GITHUB_ENV"
+            echo "ANDROID_SDK_ROOT=$ANDROID_HOME" >> "$GITHUB_ENV"
+          fi
+          yes | "${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager" --sdk_root="${ANDROID_HOME}" --licenses >/dev/null || true
+          "${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager" --sdk_root="${ANDROID_HOME}" \
+            "platforms;android-36" \
+            "build-tools;36.0.0" \
+            "ndk;28.2.13676358" \
+            "cmake;3.22.1"
+
+      - name: Run Static Analysis, Unit Tests & Release Bundle
+        run: |
+          chmod +x ./gradlew
+          ./gradlew checkstyleCheck pmdCheck testDebugUnitTest bundleRelease
+
+      - name: Verify CS-0040 Google Play Compliance & 16 KB ELF Alignment
+        run: |
+          chmod +x ./helpers/verify_play_compliance.sh
+          ./helpers/verify_play_compliance.sh app/build/outputs/bundle/release/app-release.aab

@@ -16,6 +16,9 @@ import androidx.annotation.NonNull;
 import androidx.appcompat.app.ActionBarDrawerToggle;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.Toolbar;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
 import androidx.drawerlayout.widget.DrawerLayout;
 import androidx.lifecycle.LiveData;
 import androidx.recyclerview.widget.ItemTouchHelper;
@@ -50,13 +53,13 @@ public class MainActivity extends AppCompatActivity {
 
     private ArticleAdapter articleAdapter;
     private SourceTreeAdapter sourceTreeAdapter;
-    private final List<ArticleEntity> sampleArticles = new ArrayList<>();
     private boolean isLabelGroupingEnabled = true;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
+        applyEdgeToEdgeInsets();
 
         Toolbar toolbar = findViewById(R.id.toolbar);
         setSupportActionBar(toolbar);
@@ -76,6 +79,18 @@ public class MainActivity extends AppCompatActivity {
         setupSourceTree();
         setupGestures();
         setupDrawerCommands();
+    }
+
+    /* [CS-0040.15] [TSK-20261223-001] Apply system bar WindowInsets padding for Android 15/16 edge-to-edge */
+    private void applyEdgeToEdgeInsets() {
+        android.view.View rootView = findViewById(android.R.id.content);
+        if (rootView != null) {
+            ViewCompat.setOnApplyWindowInsetsListener(rootView, (view, windowInsets) -> {
+                Insets bars = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars());
+                view.setPadding(bars.left, bars.top, bars.right, bars.bottom);
+                return WindowInsetsCompat.CONSUMED;
+            });
+        }
     }
 
     private void setupDrawerCommands() {
@@ -260,11 +275,24 @@ public class MainActivity extends AppCompatActivity {
 
             @Override
             public void onSwiped(@NonNull RecyclerView.ViewHolder viewHolder, int direction) {
-                int pos = viewHolder.getAdapterPosition();
-                if (pos != RecyclerView.NO_POSITION) {
-                    ArticleEntity removed = sampleArticles.remove(pos);
-                    articleAdapter.setArticles(new ArrayList<>(sampleArticles));
-                    Toast.makeText(MainActivity.this, "Marked read: " + removed.title, Toast.LENGTH_SHORT).show();
+                // [CS-0030.8] [CS-0040.18] [TSK-20261223-001] Guard swipe bounds and mark live article read in Room
+                int pos = viewHolder.getBindingAdapterPosition();
+                if (pos == RecyclerView.NO_POSITION || pos < 0 || pos >= articleAdapter.getItemCount()) {
+                    return;
+                }
+                try {
+                    ArticleEntity swiped = articleAdapter.getArticleAt(pos);
+                    if (databaseService != null && swiped.id != null) {
+                        databaseService.updateReadStatusAsync(swiped.id, true);
+                    }
+                    articleAdapter.notifyItemChanged(pos);
+                    Toast.makeText(
+                        MainActivity.this,
+                        getString(R.string.toast_marked_read, swiped.title != null ? swiped.title : ""),
+                        Toast.LENGTH_SHORT
+                    ).show();
+                } catch (Exception e) {
+                    android.util.Log.w("AeonFlux_MainActivity", "[TSK-20261223-001] Failed to mark swiped article read", e);
                 }
             }
         };
@@ -273,24 +301,11 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void triggerBackgroundFetch() {
-        Toast.makeText(MainActivity.this, "Triggering background RSS fetch...", Toast.LENGTH_SHORT).show();
+        Toast.makeText(MainActivity.this, R.string.toast_sync_triggered, Toast.LENGTH_SHORT).show();
         androidx.work.OneTimeWorkRequest fetchWorkRequest =
             new androidx.work.OneTimeWorkRequest.Builder(com.aeonflux.app.core.fetch.RssFetchWorker.class).build();
         androidx.work.WorkManager.getInstance(getApplicationContext()).enqueue(fetchWorkRequest);
         swipeRefreshLayout.setRefreshing(false);
-    }
-
-    private void loadSampleData() {
-        ArticleEntity a1 = new ArticleEntity("art_1", "src_1", "guid_1", "AeonFlux Android Architecture Overview", "<p>Content</p>", "Clean architecture overview for offline-first feed ingestion.", "Aeon Team", System.currentTimeMillis(), "https://aeonflux.dev/arch");
-        a1.aiSummary = "Summary of architecture overview.";
-
-        ArticleEntity a2 = new ArticleEntity("art_2", "src_1", "guid_2", "Reactive MVVM & Room Persistence", "<p>Content 2</p>", "Detailed guide on LiveData, Room DAOs, and SQLite state binding.", "Data Specialist", System.currentTimeMillis() - 3600000, "https://aeonflux.dev/room");
-        a2.isBookmarked = 1;
-
-        sampleArticles.clear();
-        sampleArticles.add(a1);
-        sampleArticles.add(a2);
-        articleAdapter.setArticles(new ArrayList<>(sampleArticles));
     }
 
     @Override

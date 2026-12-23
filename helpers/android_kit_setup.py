@@ -7,14 +7,14 @@
   Description:  Cybernetic setup manager for Android development environment.
                 Detects, downloads, extracts, provisions, and configures:
                   - JDK 17 (Eclipse Temurin)
-                  - Gradle 9.3.0
-                  - Android SDK (compileSdk/targetSdk 34, build-tools 34.0.0, platform-tools, emulator)
-                  - Android NDK (r26b / 26.1.10909125 & CMake 3.22.1 for C++ whisper.cpp STT)
+                  - Gradle 8.13 (AGP 8.13.2 compatible)
+                  - Android SDK (compileSdk/targetSdk 36, build-tools 36.0.0, platform-tools, emulator)
+                  - Android NDK (r28c / 28.2.13676358 & CMake 3.22.1 for 16 KB aligned C++ whisper.cpp STT)
                   - Android Studio (Standalone IDE)
                   - Turn-key launch scripts in $HOME/android-kit/
-                  - Virtual Devices (Pixel 5 & Pixel 8 API 34 AVDs)
+                  - Virtual Devices (Pixel 5 & Pixel 8 API 36 AVDs)
   Author:       AeonFlux Team / Advanced Agentic Coding
-  Version:      1.0.0
+  Version:      1.1.0
 ===============================================================================
 """
 
@@ -74,18 +74,20 @@ AEONFLUX_ASCII_BANNER = r"""
 # Default Installation Paths & Software Matrix
 DEFAULT_KIT_DIR = Path.home() / "android-kit"
 JDK_URL = "https://api.adoptium.net/v3/binary/latest/17/ga/linux/x64/jdk/hotspot/normal/eclipse"
-GRADLE_URL = "https://services.gradle.org/distributions/gradle-9.3.0-bin.zip"
+GRADLE_URL = "https://services.gradle.org/distributions/gradle-8.13-bin.zip"
 CMDLINE_TOOLS_URL = "https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip"
 STUDIO_URL = "https://dl.google.com/dl/android/studio/ide-zips/2024.1.1.13/android-studio-2024.1.1.13-linux.tar.gz"
+TARGET_NDK_VERSION = "28.2.13676358"
+TARGET_API_LEVEL = "36"
 
 REQUIRED_SDK_PACKAGES = [
-    "platforms;android-34",
-    "build-tools;34.0.0",
+    f"platforms;android-{TARGET_API_LEVEL}",
+    f"build-tools;{TARGET_API_LEVEL}.0.0",
     "platform-tools",
     "emulator",
-    "ndk;26.1.10909125",
+    f"ndk;{TARGET_NDK_VERSION}",
     "cmake;3.22.1",
-    "system-images;android-34;google_apis;x86_64"
+    f"system-images;android-{TARGET_API_LEVEL};google_apis;x86_64"
 ]
 
 class CyberUI:
@@ -231,16 +233,16 @@ class AndroidKitManager:
             "jdk": (self.jdk_dir / "bin" / "java").exists(),
             "gradle": (self.gradle_dir / "bin" / "gradle").exists(),
             "cmdline_tools": (self.sdk_dir / "cmdline-tools" / "latest" / "bin" / "sdkmanager").exists(),
-            "sdk_platform": (self.sdk_dir / "platforms" / "android-34").exists(),
-            "sdk_build_tools": (self.sdk_dir / "build-tools" / "34.0.0").exists(),
+            "sdk_platform": (self.sdk_dir / "platforms" / f"android-{TARGET_API_LEVEL}").exists(),
+            "sdk_build_tools": (self.sdk_dir / "build-tools" / f"{TARGET_API_LEVEL}.0.0").exists(),
             "platform_tools": (self.sdk_dir / "platform-tools" / "adb").exists(),
             "emulator": (self.sdk_dir / "emulator" / "emulator").exists(),
-            "ndk": (self.sdk_dir / "ndk" / "26.1.10909125").exists() or any((self.sdk_dir / "ndk").glob("*")),
+            "ndk": (self.sdk_dir / "ndk" / TARGET_NDK_VERSION).exists() or any((self.sdk_dir / "ndk").glob("*")),
             "cmake": (self.sdk_dir / "cmake" / "3.22.1").exists() or any((self.sdk_dir / "cmake").glob("*")),
             "studio": (self.studio_dir / "bin" / "studio.sh").exists(),
             "env_activate": (self.kit_dir / "env_activate.sh").exists(),
-            "pixel5_avd": (Path.home() / ".android" / "avd" / "Pixel_5_API_34.ini").exists() or (self.avd_dir / "Pixel_5_API_34.ini").exists(),
-            "pixel8_avd": (Path.home() / ".android" / "avd" / "Pixel_8_API_34.ini").exists() or (self.avd_dir / "Pixel_8_API_34.ini").exists()
+            "pixel5_avd": (Path.home() / ".android" / "avd" / f"Pixel_5_API_{TARGET_API_LEVEL}.ini").exists() or (self.avd_dir / f"Pixel_5_API_{TARGET_API_LEVEL}.ini").exists(),
+            "pixel8_avd": (Path.home() / ".android" / "avd" / f"Pixel_8_API_{TARGET_API_LEVEL}.ini").exists() or (self.avd_dir / f"Pixel_8_API_{TARGET_API_LEVEL}.ini").exists()
         }
         return status
 
@@ -343,21 +345,21 @@ class AndroidKitManager:
         self.ui.print_status("JDK 17", "INSTALLED", "green", str(self.jdk_dir))
 
     def provision_gradle(self):
-        """Downloads and extracts Gradle 9.3.0."""
+        """Downloads and extracts Gradle 8.13."""
         if (self.gradle_dir / "bin" / "gradle").exists():
-            self.ui.print_status("Gradle 9.3.0", "READY", "green", str(self.gradle_dir))
+            self.ui.print_status("Gradle 8.13", "READY", "green", str(self.gradle_dir))
             return
 
-        self.ui.print_header("Provisioning Gradle 9.3.0")
-        dest = self.downloads_dir / "gradle-9.3.0-bin.zip"
-        self.download_file(GRADLE_URL, dest, "Gradle 9.3.0")
+        self.ui.print_header("Provisioning Gradle 8.13")
+        dest = self.downloads_dir / "gradle-8.13-bin.zip"
+        self.download_file(GRADLE_URL, dest, "Gradle 8.13")
         self.extract_archive(dest, self.gradle_dir, strip_components=1)
         
         gradle_bin = self.gradle_dir / "bin" / "gradle"
         if gradle_bin.exists():
             gradle_bin.chmod(gradle_bin.stat().st_mode | stat.S_IEXEC)
 
-        self.ui.print_status("Gradle 9.3.0", "INSTALLED", "green", str(self.gradle_dir))
+        self.ui.print_status("Gradle 8.13", "INSTALLED", "green", str(self.gradle_dir))
 
     def provision_sdk(self):
         """Downloads Android Command Line Tools and provisions SDK/NDK/CMake components via sdkmanager."""
@@ -437,7 +439,7 @@ class AndroidKitManager:
         emulator_bin = str(self.sdk_dir / "emulator" / "emulator")
         studio_bin = str(self.studio_dir / "bin" / "studio.sh")
 
-        ndk_path = self.sdk_dir / "ndk" / "26.1.10909125"
+        ndk_path = self.sdk_dir / "ndk" / TARGET_NDK_VERSION
         if not ndk_path.exists():
             ndk_dirs = list((self.sdk_dir / "ndk").glob("*"))
             if ndk_dirs:
@@ -456,11 +458,11 @@ export JAVA_HOME="{self.jdk_dir}"
 export GRADLE_HOME="{self.gradle_dir}"
 export ANDROID_HOME="{self.sdk_dir}"
 export ANDROID_SDK_ROOT="{self.sdk_dir}"
-# Resolve NDK Path
-if [ -f "${{ANDROID_HOME}}/ndk/26.1.10909125/source.properties" ]; then
-    export ANDROID_NDK_ROOT="${{ANDROID_HOME}}/ndk/26.1.10909125"
+# Resolve NDK Path (prefer NDK r28c for 16 KB page alignment)
+if [ -f "${{ANDROID_HOME}}/ndk/{TARGET_NDK_VERSION}/source.properties" ]; then
+    export ANDROID_NDK_ROOT="${{ANDROID_HOME}}/ndk/{TARGET_NDK_VERSION}"
 elif [ -d "${{ANDROID_HOME}}/ndk" ]; then
-    export ANDROID_NDK_ROOT="$(find "${{ANDROID_HOME}}/ndk" -name "source.properties" 2>/dev/null | head -n 1 | xargs -r dirname)"
+    export ANDROID_NDK_ROOT="$(find "${{ANDROID_HOME}}/ndk" -name "source.properties" 2>/dev/null | sort -V | tail -n 1 | xargs -r dirname)"
 fi
 
 if [ -z "${{ANDROID_NDK_ROOT}}" ] && [ -d "${{HOME}}/Android/Sdk/ndk" ]; then
@@ -522,13 +524,13 @@ exec "{avdmanager_bin}" "$@"
 """,
             "start-pixel5.sh": f"""#!/usr/bin/env bash
 source "{env_activate_file}"
-echo -e "\\033[38;2;0;255;255m▲ Launching Pixel 5 AVD (API 34)...\\033[0m"
-exec "{emulator_bin}" -avd Pixel_5_API_34 -gpu auto -qemu -m 4096 "$@"
+echo -e "\\033[38;2;0;255;255m▲ Launching Pixel 5 AVD (API {TARGET_API_LEVEL})...\\033[0m"
+exec "{emulator_bin}" -avd Pixel_5_API_{TARGET_API_LEVEL} -gpu auto -qemu -m 4096 "$@"
 """,
             "start-pixel8.sh": f"""#!/usr/bin/env bash
 source "{env_activate_file}"
-echo -e "\\033[38;2;0;255;255m▲ Launching Pixel 8 AVD (API 34)...\\033[0m"
-exec "{emulator_bin}" -avd Pixel_8_API_34 -gpu auto -qemu -m 4096 "$@"
+echo -e "\\033[38;2;0;255;255m▲ Launching Pixel 8 AVD (API {TARGET_API_LEVEL})...\\033[0m"
+exec "{emulator_bin}" -avd Pixel_8_API_{TARGET_API_LEVEL} -gpu auto -qemu -m 4096 "$@"
 """
         }
 
@@ -556,9 +558,9 @@ exec "{emulator_bin}" -avd Pixel_8_API_34 -gpu auto -qemu -m 4096 "$@"
             
             self.ui.print_status(f"Launcher: {name}", "CREATED", "green", str(script_path))
 
-        # 3. Project local.properties configuration
+        # 3. Project local.properties configuration (ndkVersion is declared in app/build.gradle)
         local_props = Path.cwd() / "local.properties"
-        local_props_content = f"sdk.dir={self.sdk_dir}\nndk.dir={ndk_path}\n"
+        local_props_content = f"sdk.dir={self.sdk_dir}\n"
         local_props.write_text(local_props_content)
         self.ui.print_success(f"Configured project local.properties -> sdk.dir={self.sdk_dir}")
 
@@ -579,8 +581,8 @@ exec "{emulator_bin}" -avd Pixel_8_API_34 -gpu auto -qemu -m 4096 "$@"
         env["PATH"] = f"{self.jdk_dir}/bin:{env.get('PATH', '')}"
 
         devices = [
-            ("Pixel_5_API_34", "pixel_5", "Pixel 5"),
-            ("Pixel_8_API_34", "pixel_8", "Pixel 8")
+            (f"Pixel_5_API_{TARGET_API_LEVEL}", "pixel_5", "Pixel 5"),
+            (f"Pixel_8_API_{TARGET_API_LEVEL}", "pixel_8", "Pixel 8")
         ]
 
         for avd_name, device_id, title in devices:
@@ -588,7 +590,7 @@ exec "{emulator_bin}" -avd Pixel_8_API_34 -gpu auto -qemu -m 4096 "$@"
             cmd = [
                 str(avdmanager), "create", "avd",
                 "-n", avd_name,
-                "-k", "system-images;android-34;google_apis;x86_64",
+                "-k", f"system-images;android-{TARGET_API_LEVEL};google_apis;x86_64",
                 "-c", "2048M",
                 "--force"
             ]
@@ -688,8 +690,8 @@ def main():
     while True:
         ui.print_header("Cybernetic Main System Operations Menu")
         print(f"  {CYBER_CYAN}[1]{CYBER_RESET} Run Full Turn-Key Environment Provisioning (All Tools + Launchers + AVDs)")
-        print(f"  {CYBER_CYAN}[2]{CYBER_RESET} Provision Core Tools Only (JDK 17 + Gradle 9.3.0)")
-        print(f"  {CYBER_CYAN}[3]{CYBER_RESET} Provision Android SDK / NDK r26b / CMake 3.22.1")
+        print(f"  {CYBER_CYAN}[2]{CYBER_RESET} Provision Core Tools Only (JDK 17 + Gradle 8.13)")
+        print(f"  {CYBER_CYAN}[3]{CYBER_RESET} Provision Android SDK 36 / NDK r28c / CMake 3.22.1")
         print(f"  {CYBER_CYAN}[4]{CYBER_RESET} Provision Android Studio Standalone IDE")
         print(f"  {CYBER_CYAN}[5]{CYBER_RESET} Provision Pixel 5 & Pixel 8 Virtual Devices (AVDs)")
         print(f"  {CYBER_CYAN}[6]{CYBER_RESET} Generate Environment Activator & Turn-Key Launchers")

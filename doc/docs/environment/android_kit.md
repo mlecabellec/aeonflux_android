@@ -10,9 +10,9 @@ To maintain reproducible, isolated, and turn-key development environments across
 
 ### Key Features:
 * **Cybernetic TUI Design**: Built with a glowing cybernetic cyan/blue terminal user interface featuring crisp AEONFLUX ASCII art headers, dynamic status matrices, progress indicators, and interactive menus.
-* **Turn-Key Isolation**: Installs JDK 17, Gradle 9.3.0, Android SDK API 34, Android NDK r26b, CMake 3.22.1, and Android Studio into `$HOME/android-kit` without polluting root system packages.
+* **Turn-Key Isolation**: Installs JDK 17, Gradle 8.13, Android SDK API 36, Android NDK r28c (`28.2.13676358`), CMake 3.22.1, and Android Studio into `$HOME/android-kit` without polluting root system packages.
 * **Launchers directly in `$HOME/android-kit`**: Executable wrappers for `android-studio`, `gradle.sh`, `adb.sh`, `emulator.sh`, `sdkmanager.sh`, and AVD quick-launchers.
-* **On-Demand Virtual Devices**: Prepares **Pixel 5** (`Pixel_5_API_34`) and **Pixel 8** (`Pixel_8_API_34`) AVDs pre-configured with 4GB RAM, KVM acceleration, and 512MB heap limits.
+* **On-Demand Virtual Devices**: Prepares **Pixel 5** (`Pixel_5_API_36`) and **Pixel 8** (`Pixel_8_API_36`) AVDs pre-configured with 4GB RAM, KVM acceleration, and 512MB heap limits.
 * **Environment Activator**: Provides `source $HOME/android-kit/env_activate.sh` to export `JAVA_HOME`, `ANDROID_HOME`, `ANDROID_NDK_ROOT`, `GRADLE_HOME`, and update `$PATH`.
 
 ---
@@ -21,13 +21,13 @@ To maintain reproducible, isolated, and turn-key development environments across
 
 | Component | Target Version | Installation Subdirectory | Description |
 | :--- | :--- | :--- | :--- |
-| **JDK** | Java 17 (Eclipse Temurin) | `$HOME/android-kit/jdk` | Java Development Kit 17 for Gradle 9.3.0 and Room annotation processing |
-| **Gradle** | 9.3.0 | `$HOME/android-kit/gradle` | Build automation engine for compiling `aeonflux_android` |
-| **Android SDK** | API 34 (Android 14) | `$HOME/android-kit/sdk` | SDK Platform 34 & Build-Tools 34.0.0 |
-| **Android NDK** | r26b (`26.1.10909125`) | `$HOME/android-kit/sdk/ndk/...` | C/C++ Native Development Kit for `whisper.cpp` STT JNI engine |
+| **JDK** | Java 17 (Eclipse Temurin) | `$HOME/android-kit/jdk` | Java Development Kit 17 for Gradle 8.13, AGP 8.13.2, and Room annotation processing |
+| **Gradle** | 8.13 | `$HOME/android-kit/gradle` | Build automation engine matching `gradle-wrapper.properties` and AGP 8.13.2 |
+| **Android SDK** | API 36 (Android 16) | `$HOME/android-kit/sdk` | SDK Platform 36 & Build-Tools 36.0.0 (`CS-0040.1`) |
+| **Android NDK** | r28c (`28.2.13676358`) | `$HOME/android-kit/sdk/ndk/...` | C/C++ Native Development Kit with 16 KB ELF page alignment (`CS-0040.2`) |
 | **CMake** | 3.22.1 | `$HOME/android-kit/sdk/cmake/...` | Native C++ build generator for `whisper-jni.cpp` |
 | **Android Studio** | Standalone IDE | `$HOME/android-kit/studio` | Full IDE suite with bin/studio.sh entry point |
-| **Virtual Devices** | Pixel 5 & Pixel 8 (API 34) | `$HOME/android-kit/avd` / `~/.android/avd` | Google APIs x86_64 system image AVDs |
+| **Virtual Devices** | Pixel 5 & Pixel 8 (API 36) | `$HOME/android-kit/avd` / `~/.android/avd` | Google APIs x86_64 system image AVDs |
 
 ---
 
@@ -76,7 +76,7 @@ Upon activation, the shell will display the **Cybernetic Environment HUD**:
 ▲ [AEONFLUX ANDROID-KIT ACTIVE]
   • JAVA_HOME   : /home/user/android-kit/jdk
   • ANDROID_HOME : /home/user/android-kit/sdk
-  • NDK_ROOT     : /home/user/android-kit/sdk/ndk/26.1.10909125
+  • NDK_ROOT     : /home/user/android-kit/sdk/ndk/28.2.13676358
   • GRADLE_HOME  : /home/user/android-kit/gradle
   ✔ Environment variables loaded into current shell session.
 ```

@@ -6,21 +6,23 @@ project("whisper" C CXX)
 set(CMAKE_C_STANDARD 11)
 set(CMAKE_CXX_STANDARD 17)
 
-# Enable 16KB page alignment support for Android 15+
+# [CS-0010] [CS-0040.2] [CS-0040.3] Reference: TSK-20261223-001
+# Enable 16KB page alignment support for Android 15/16+
 set(CMAKE_SHARED_LINKER_FLAGS "${CMAKE_SHARED_LINKER_FLAGS} -Wl,-z,max-page-size=16384")
 
-# Enable aggressive C/C++ compiler optimizations for ggml matrix math
+# Enable C/C++ compiler optimizations for ggml matrix math
 set(CMAKE_C_FLAGS_RELEASE "-O3 -ffast-math")
 set(CMAKE_CXX_FLAGS_RELEASE "-O3 -ffast-math")
 set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -O3 -ffast-math")
 set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -O3 -ffast-math")
 
+# [CS-0040.3] Target baseline ISA per ABI to prevent SIGILL crashes on older hardware
 if (${ANDROID_ABI} STREQUAL "arm64-v8a")
-    set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -march=armv8-a+fp16+dotprod")
-    set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -march=armv8-a+fp16+dotprod")
+    set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -march=armv8-a")
+    set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -march=armv8-a")
 elseif (${ANDROID_ABI} STREQUAL "x86_64")
-    set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -msse3 -mssse3 -mavx -mfma")
-    set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -msse3 -mssse3 -mavx -mfma")
+    set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -msse3 -mssse3")
+    set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -msse3 -mssse3")
 endif()
 
 # Compile whisper.cpp and JNI bridge

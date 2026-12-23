@@ -28,3 +28,8 @@ __pycache__/
 /app/src/main/assets/*.bin
 .agents/
 
+# [CS-0040.7] Release Signing Credentials (NEVER commit to VCS)
+keystore.properties
+*.jks
+*.keystore
+

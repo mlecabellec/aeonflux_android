@@ -57,15 +57,15 @@ else
         echo -e "${GREEN}✔ JDK 17 installed to ${KIT_DIR}/jdk${RESET}"
     fi
 
-    # Download Gradle 9.3.0 if missing
+    # Download Gradle 8.13 (compatible with AGP 8.13.2 & compileSdk 36) if missing
     if [ ! -f "${KIT_DIR}/gradle/bin/gradle" ]; then
-        echo -e "${BLUE}ℹ Downloading Gradle 9.3.0...${RESET}"
-        curl -L "https://services.gradle.org/distributions/gradle-9.3.0-bin.zip" -o "${KIT_DIR}/downloads/gradle.zip"
+        echo -e "${BLUE}ℹ Downloading Gradle 8.13...${RESET}"
+        curl -L "https://services.gradle.org/distributions/gradle-8.13-bin.zip" -o "${KIT_DIR}/downloads/gradle.zip"
         unzip -q "${KIT_DIR}/downloads/gradle.zip" -d "${KIT_DIR}/downloads/gradle_tmp"
         cp -r "${KIT_DIR}/downloads/gradle_tmp/"*/* "${KIT_DIR}/gradle/"
         rm -rf "${KIT_DIR}/downloads/gradle_tmp"
         chmod +x "${KIT_DIR}/gradle/bin/gradle"
-        echo -e "${GREEN}✔ Gradle 9.3.0 installed to ${KIT_DIR}/gradle${RESET}"
+        echo -e "${GREEN}✔ Gradle 8.13 installed to ${KIT_DIR}/gradle${RESET}"
     fi
 
     echo -e "${GREEN}✔ Native bash core setup completed.${RESET}"

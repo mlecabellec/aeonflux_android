@@ -44,7 +44,7 @@ import java.util.concurrent.Executors;
         SettingEntity.class
     },
     version = 4,
-    exportSchema = false
+    exportSchema = true
 )
 public abstract class AppDatabase extends RoomDatabase {
 

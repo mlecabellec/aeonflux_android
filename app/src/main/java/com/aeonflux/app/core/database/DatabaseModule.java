@@ -32,13 +32,13 @@ import dagger.hilt.components.SingletonComponent;
 @InstallIn(SingletonComponent.class)
 public class DatabaseModule {
 
+    /* [CS-0040.16] Reference: TSK-20261223-001 - Production-safe Room builder without destructive migration */
     @Provides
     @Singleton
     public AppDatabase provideAppDatabase(@ApplicationContext Context context) {
         return Room.databaseBuilder(context, AppDatabase.class, "aeonflux.db")
                    .addCallback(AppDatabase.SEED_CALLBACK)
                    .addMigrations(AppDatabase.MIGRATION_3_4)
-                   .fallbackToDestructiveMigration()
                    .build();
     }
 

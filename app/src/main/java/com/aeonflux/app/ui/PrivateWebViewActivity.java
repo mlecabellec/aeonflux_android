@@ -1,6 +1,6 @@
 /*
- * [CS-0010] [CS-0020] [CS-0030] Quality Standards, AI Rules & Java Coding Rules Compliance.
- * Reference: FR-20260809-001 / TSK-20260809-001.2 - Private WebView Activity with Hardened Privacy.
+ * [CS-0010] [CS-0020] [CS-0030] [CS-0040.14] [CS-0040.15] Quality, Security & Play Compliance.
+ * Reference: FR-20260809-001 / TSK-20260809-001.2 / TSK-20261223-001 - Hardened Private WebView.
  */
 package com.aeonflux.app.ui;
 
@@ -9,6 +9,7 @@ import android.content.ClipboardManager;
 import android.content.Context;
 import android.content.Intent;
 import android.graphics.Bitmap;
+import android.net.Uri;
 import android.os.Bundle;
 import android.view.Menu;
 import android.view.MenuItem;
@@ -23,21 +24,25 @@ import android.webkit.WebViewClient;
 import android.widget.ProgressBar;
 import android.widget.Toast;
 
+import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.ActionBar;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.Toolbar;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
 
 import com.aeonflux.app.R;
 
-import java.util.Objects;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
 /**
- * [TSK-20260809-001.2] Hardened Private WebView Activity guaranteeing zero persistence,
- * strict privacy configuration, default disabled JavaScript, and session cache purging.
+ * [TSK-20260809-001.2] [TSK-20261223-001] Hardened Private WebView Activity guaranteeing zero
+ * persistence, strict http/https validation, default disabled JavaScript, edge-to-edge insets,
+ * predictive back navigation, and session cache purging.
  */
 public class PrivateWebViewActivity extends AppCompatActivity {
 
@@ -59,6 +64,7 @@ public class PrivateWebViewActivity extends AppCompatActivity {
 
         try {
             setContentView(R.layout.activity_private_web_view);
+            applyEdgeToEdgeInsets();
 
             Toolbar toolbar = findViewById(R.id.toolbar_private_webview);
             setSupportActionBar(toolbar);
@@ -74,30 +80,60 @@ public class PrivateWebViewActivity extends AppCompatActivity {
 
             Intent intent = getIntent();
             if (intent != null) {
-                articleUrl = intent.getStringExtra(EXTRA_URL) != null ? intent.getStringExtra(EXTRA_URL) : "";
-                articleTitle = intent.getStringExtra(EXTRA_TITLE) != null ? intent.getStringExtra(EXTRA_TITLE) : "Private View";
+                String rawUrl = intent.getStringExtra(EXTRA_URL);
+                String rawTitle = intent.getStringExtra(EXTRA_TITLE);
+                articleUrl = rawUrl != null ? rawUrl.trim() : "";
+                articleTitle = rawTitle != null ? rawTitle : getString(R.string.title_private_view);
             }
 
             if (actionBar != null) {
-                actionBar.setTitle("🔒 Private: " + articleTitle);
+                actionBar.setTitle(getString(R.string.prefix_private_view, articleTitle));
             }
 
             purgeEphemeralData();
             configurePrivateWebViewSettings();
+            registerBackNavigation();
 
-            if (articleUrl != null && !articleUrl.trim().isEmpty()) {
-                LOGGER.fine("[TSK-20260809-001.2] Loading URL in Private WebView (JS=" + isJavaScriptEnabled + "): " + articleUrl);
+            if (WebViewActivity.isSafeWebUrl(articleUrl)) {
+                LOGGER.fine("[TSK-20261223-001] Loading validated URL in Private WebView (JS=" + isJavaScriptEnabled + "): " + articleUrl);
                 webView.loadUrl(articleUrl);
             } else {
-                LOGGER.warning("[TSK-20260809-001.2] Empty URL provided to PrivateWebViewActivity.");
-                Toast.makeText(this, "Invalid article URL", Toast.LENGTH_SHORT).show();
+                LOGGER.warning("[TSK-20261223-001] Blocked non-HTTP(S) or empty URL in PrivateWebViewActivity: " + articleUrl);
+                Toast.makeText(this, R.string.error_invalid_article_url, Toast.LENGTH_SHORT).show();
             }
 
         } catch (Exception e) {
             LOGGER.log(Level.SEVERE, "[TSK-20260809-001.2] Exception in PrivateWebViewActivity onCreate.", e);
-            Toast.makeText(this, "Failed to launch private web view", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, R.string.error_load_private_web_view, Toast.LENGTH_SHORT).show();
             finish();
         }
+    }
+
+    /* [CS-0040.15] [TSK-20261223-001] Apply system bar WindowInsets padding for Android 15/16 edge-to-edge */
+    private void applyEdgeToEdgeInsets() {
+        View rootView = findViewById(android.R.id.content);
+        if (rootView != null) {
+            ViewCompat.setOnApplyWindowInsetsListener(rootView, (view, windowInsets) -> {
+                Insets bars = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars());
+                view.setPadding(bars.left, bars.top, bars.right, bars.bottom);
+                return WindowInsetsCompat.CONSUMED;
+            });
+        }
+    }
+
+    /* [CS-0040.15] [TSK-20261223-001] Register OnBackPressedDispatcher callback for predictive back */
+    private void registerBackNavigation() {
+        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+            @Override
+            public void handleOnBackPressed() {
+                if (webView != null && webView.canGoBack()) {
+                    webView.goBack();
+                } else {
+                    setEnabled(false);
+                    getOnBackPressedDispatcher().onBackPressed();
+                }
+            }
+        });
     }
 
     private void configurePrivateWebViewSettings() {
@@ -110,7 +146,6 @@ public class PrivateWebViewActivity extends AppCompatActivity {
             // Privacy & Data Isolation settings
             settings.setDomStorageEnabled(false);
             settings.setDatabaseEnabled(false);
-            settings.setSavePassword(false);
             settings.setAllowFileAccess(false);
             settings.setAllowContentAccess(false);
             settings.setGeolocationEnabled(false);
@@ -118,6 +153,17 @@ public class PrivateWebViewActivity extends AppCompatActivity {
             settings.setDisplayZoomControls(false);
 
             webView.setWebViewClient(new WebViewClient() {
+                @Override
+                public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+                    Uri targetUri = request != null ? request.getUrl() : null;
+                    String targetUrl = targetUri != null ? targetUri.toString() : "";
+                    if (!WebViewActivity.isSafeWebUrl(targetUrl)) {
+                        LOGGER.warning("[TSK-20261223-001] Blocked unsafe Private WebView navigation scheme: " + targetUrl);
+                        return true;
+                    }
+                    return false;
+                }
+
                 @Override
                 public void onPageStarted(WebView view, String url, Bitmap favicon) {
                     super.onPageStarted(view, url, favicon);
@@ -181,7 +227,7 @@ public class PrivateWebViewActivity extends AppCompatActivity {
         MenuItem jsItem = menu.findItem(R.id.action_toggle_javascript);
         if (jsItem != null) {
             jsItem.setChecked(isJavaScriptEnabled);
-            jsItem.setTitle(isJavaScriptEnabled ? "Disable JavaScript" : "Enable JavaScript");
+            jsItem.setTitle(isJavaScriptEnabled ? R.string.action_disable_js : R.string.action_enable_js);
         }
         return true;
     }
@@ -195,13 +241,13 @@ public class PrivateWebViewActivity extends AppCompatActivity {
         } else if (id == R.id.action_toggle_javascript) {
             isJavaScriptEnabled = !isJavaScriptEnabled;
             item.setChecked(isJavaScriptEnabled);
-            item.setTitle(isJavaScriptEnabled ? "Disable JavaScript" : "Enable JavaScript");
+            item.setTitle(isJavaScriptEnabled ? R.string.action_disable_js : R.string.action_enable_js);
 
             if (webView != null) {
                 webView.getSettings().setJavaScriptEnabled(isJavaScriptEnabled);
                 webView.reload();
             }
-            Toast.makeText(this, isJavaScriptEnabled ? "JavaScript Enabled" : "JavaScript Disabled", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, isJavaScriptEnabled ? R.string.toast_js_enabled : R.string.toast_js_disabled, Toast.LENGTH_SHORT).show();
             return true;
         } else if (id == R.id.action_reload_private) {
             if (webView != null) {
@@ -220,9 +266,9 @@ public class PrivateWebViewActivity extends AppCompatActivity {
             if (articleUrl != null && !articleUrl.trim().isEmpty()) {
                 ClipboardManager clipboard = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
                 if (clipboard != null) {
-                    ClipData clip = ClipData.newPlainText("Article URL", articleUrl);
+                    ClipData clip = ClipData.newPlainText(getString(R.string.label_article_url), articleUrl);
                     clipboard.setPrimaryClip(clip);
-                    Toast.makeText(this, "URL copied to clipboard", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(this, R.string.toast_url_copied, Toast.LENGTH_SHORT).show();
                 }
             }
         } catch (Exception e) {
@@ -238,14 +284,5 @@ public class PrivateWebViewActivity extends AppCompatActivity {
             webView.destroy();
         }
         super.onDestroy();
-    }
-
-    @Override
-    public void onBackPressed() {
-        if (webView != null && webView.canGoBack()) {
-            webView.goBack();
-        } else {
-            super.onBackPressed();
-        }
     }
 }

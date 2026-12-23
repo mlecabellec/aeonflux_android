@@ -1,33 +1,102 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  [CS-0010] Layout for SettingsActivity
-  Reference: REQ-00070 / TSK-20260805-001
+  [CS-0010] [CS-0040.15] [CS-0040.17] Functional Layout for SettingsActivity.
+  Reference: REQ-00070 / TSK-20260805-001 / TSK-20261223-001
 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical"
-    android:padding="16dp">
+    android:orientation="vertical">
 
-    <TextView
+    <androidx.appcompat.widget.Toolbar
+        android:id="@+id/toolbar_settings"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="Application Settings"
-        android:textSize="20sp"
-        android:textStyle="bold"
-        android:paddingBottom="16dp" />
+        android:layout_height="?attr/actionBarSize"
+        android:background="@color/slate_900"
+        android:theme="@style/ThemeOverlay.AppCompat.Dark.ActionBar"
+        app:popupTheme="@style/ThemeOverlay.AppCompat.Light" />
 
-    <TextView
+    <ScrollView
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="Default Feed Refresh Interval: 60 minutes"
-        android:textSize="16sp"
-        android:paddingBottom="12dp" />
+        android:layout_height="match_parent">
 
-    <TextView
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="Storage &amp; Cache: Managed by Room Database Service"
-        android:textSize="16sp" />
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="16dp">
+
+            <!-- Feed Synchronization Section -->
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/settings_section_sync"
+                android:textSize="18sp"
+                android:textStyle="bold"
+                android:paddingBottom="8dp" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/settings_refresh_interval_label"
+                android:textSize="14sp"
+                android:paddingBottom="4dp" />
+
+            <Spinner
+                android:id="@+id/spinner_refresh_interval"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="48dp"
+                android:layout_marginBottom="12dp" />
+
+            <Button
+                android:id="@+id/btn_settings_sync_now"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/settings_sync_now"
+                android:layout_marginBottom="24dp" />
+
+            <!-- Privacy & Storage Section -->
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/settings_section_privacy"
+                android:textSize="18sp"
+                android:textStyle="bold"
+                android:paddingBottom="8dp" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/settings_storage_info"
+                android:textSize="14sp"
+                android:paddingBottom="12dp" />
+
+            <Button
+                android:id="@+id/btn_settings_clear_cache"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/settings_clear_web_cache"
+                android:layout_marginBottom="24dp" />
+
+            <!-- Application Info Section -->
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/settings_section_info"
+                android:textSize="18sp"
+                android:textStyle="bold"
+                android:paddingBottom="8dp" />
+
+            <Button
+                android:id="@+id/btn_settings_about"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/settings_open_about" />
+
+        </LinearLayout>
+
+    </ScrollView>
 
 </LinearLayout>

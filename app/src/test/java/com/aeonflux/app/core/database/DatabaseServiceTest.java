@@ -31,7 +31,7 @@ import java.util.List;
  * [TSK-20260804-003.6] Unit and Integration test suite for DatabaseService.
  */
 @RunWith(RobolectricTestRunner.class)
-@Config(manifest = Config.NONE)
+@Config(sdk = 34, manifest = Config.NONE)
 public class DatabaseServiceTest {
 
     private AppDatabase database;

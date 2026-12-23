@@ -1,3 +1,4 @@
+# [CS-0010] [CS-0040] Reference: TSK-20261223-001 - GitHub Actions CI with Google Play Compliance Gate
 name: Android CI Build
 
 on:
@@ -9,7 +10,7 @@ on:
 
 jobs:
   build:
-    name: Build & Test Android App
+    name: Build, Test & Verify Google Play Compliance (CS-0040)
     runs-on: ubuntu-latest
 
     steps:
@@ -22,13 +23,41 @@ jobs:
           java-version: '17'
           distribution: 'temurin'
 
-      - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '8.9'
+      - name: Install Android SDK 36, NDK 28.2 & CMake 3.22.1
+        run: |
+          yes | "${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null || true
+          "${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager" \
+            "platforms;android-36" \
+            "build-tools;36.0.0" \
+            "ndk;28.2.13676358" \
+            "cmake;3.22.1"
 
-      - name: Build with Gradle
-        run: gradle build
+      - name: Setup Gradle Wrapper Cache
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Run Static Analysis (Checkstyle & PMD)
+        run: |
+          chmod +x ./gradlew
+          ./gradlew checkstyleCheck pmdCheck
+
+      - name: Run Unit Tests
+        run: ./gradlew testDebugUnitTest
+
+      - name: Build Release App Bundle (AAB)
+        run: ./gradlew bundleRelease
+
+      - name: Verify CS-0040 Google Play Compliance & 16 KB ELF Alignment
+        run: |
+          chmod +x ./helpers/verify_play_compliance.sh
+          ./helpers/verify_play_compliance.sh app/build/outputs/bundle/release/app-release.aab
+
+      - name: Upload Release AAB & Mapping Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: aeonflux-release-bundle
+          path: |
+            app/build/outputs/bundle/release/app-release.aab
+            app/build/outputs/mapping/release/mapping.txt
 
   build-docs:
     name: Build & Upload Documentation

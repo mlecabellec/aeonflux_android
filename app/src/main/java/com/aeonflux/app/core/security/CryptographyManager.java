@@ -1,14 +1,18 @@
 /*
- * [CS-0010] [CS-0020] [CS-0030] Quality Standards, AI Rules & Java Coding Rules Compliance.
- * Reference: TSK-20260804-003.1 - Cryptographic storage helper.
+ * [CS-0010] [CS-0020] [CS-0030] [CS-0040.13] Quality Standards, Java Rules & Google Play Security Compliance.
+ * Reference: TSK-20260804-003.1 / TSK-20261223-001 - Persistent AndroidKeyStore AES-256-GCM helper.
  */
 package com.aeonflux.app.core.security;
 
+import android.security.keystore.KeyGenParameterSpec;
+import android.security.keystore.KeyProperties;
 import android.util.Base64;
 import java.nio.charset.StandardCharsets;
 import java.security.KeyStore;
 import java.security.SecureRandom;
 import java.util.Objects;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 import javax.crypto.Cipher;
 import javax.crypto.KeyGenerator;
 import javax.crypto.SecretKey;
@@ -16,53 +20,85 @@ import javax.crypto.spec.GCMParameterSpec;
 import javax.crypto.spec.SecretKeySpec;
 
 /**
- * [TSK-20260804-003.1] CryptographyManager provides AES/GCM encryption and decryption.
- * It manages an Android KeyStore backed master key named "AeonFluxMasterKey",
- * with a fallback mechanism for standard JVM unit testing environments.
+ * [TSK-20260804-003.1] [TSK-20261223-001] CryptographyManager provides AES-256-GCM encryption
+ * and decryption backed by a persistent AndroidKeyStore master key ("AeonFluxMasterKey")
+ * initialized via KeyGenParameterSpec, with a deterministic fallback for standard JVM unit tests.
  */
 public class CryptographyManager {
+
+    private static final Logger LOGGER = Logger.getLogger(CryptographyManager.class.getName());
 
     private static final String ANDROID_KEYSTORE_PROVIDER = "AndroidKeyStore";
     private static final String MASTER_KEY_ALIAS = "AeonFluxMasterKey";
     private static final String TRANSFORMATION = "AES/GCM/NoPadding";
+    private static final int KEY_SIZE_BITS = 256;
     private static final int GCM_TAG_LENGTH_BITS = 128;
     private static final int IV_LENGTH_BYTES = 12;
 
-    private final SecretKey fallbackKey;
+    private final SecretKey secretKey;
+    private final boolean androidKeyStoreBacked;
 
-    /* TSK-20260804-003.1 - Constructor initializing KeyStore or Fallback Key */
+    /* TSK-20261223-001 - Initialize persistent AndroidKeyStore AES-256-GCM key or JVM fallback */
     public CryptographyManager() {
-        SecretKey key = null;
+        SecretKey resolvedKey = null;
+        boolean keyStoreBacked = false;
         try {
             KeyStore keyStore = KeyStore.getInstance(ANDROID_KEYSTORE_PROVIDER);
             keyStore.load(null);
             if (!keyStore.containsAlias(MASTER_KEY_ALIAS)) {
-                KeyGenerator keyGenerator = KeyGenerator.getInstance("AES", ANDROID_KEYSTORE_PROVIDER);
-                keyGenerator.init(256);
-                key = keyGenerator.generateKey();
+                KeyGenerator keyGenerator = KeyGenerator.getInstance(
+                    KeyProperties.KEY_ALGORITHM_AES,
+                    ANDROID_KEYSTORE_PROVIDER
+                );
+                KeyGenParameterSpec keyGenSpec = new KeyGenParameterSpec.Builder(
+                    MASTER_KEY_ALIAS,
+                    KeyProperties.PURPOSE_ENCRYPT | KeyProperties.PURPOSE_DECRYPT
+                )
+                    .setBlockModes(KeyProperties.BLOCK_MODE_GCM)
+                    .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)
+                    .setKeySize(KEY_SIZE_BITS)
+                    .build();
+                keyGenerator.init(keyGenSpec);
+                resolvedKey = keyGenerator.generateKey();
+                keyStoreBacked = true;
+                LOGGER.info("[TSK-20261223-001] Generated persistent AndroidKeyStore AES-256-GCM master key.");
             } else {
-                KeyStore.SecretKeyEntry secretKeyEntry = (KeyStore.SecretKeyEntry) keyStore.getEntry(MASTER_KEY_ALIAS, null);
-                if (secretKeyEntry != null) {
-                    key = secretKeyEntry.getSecretKey();
+                KeyStore.Entry entry = keyStore.getEntry(MASTER_KEY_ALIAS, null);
+                if (entry instanceof KeyStore.SecretKeyEntry) {
+                    resolvedKey = ((KeyStore.SecretKeyEntry) entry).getSecretKey();
+                    keyStoreBacked = true;
+                    LOGGER.fine("[TSK-20261223-001] Loaded existing AndroidKeyStore master key.");
                 }
             }
-        } catch (Exception e) {
-            // Fallback for standard JVM unit tests where AndroidKeyStore provider is not registered
-            key = null;
+        } catch (Throwable t) {
+            // Fallback for standard JVM unit test environments where AndroidKeyStore is unavailable
+            LOGGER.log(Level.FINE, "[TSK-20261223-001] AndroidKeyStore unavailable; using JVM fallback key.", t);
+            resolvedKey = null;
+            keyStoreBacked = false;
         }
 
-        if (key == null) {
-            byte[] seed = new byte[32];
+        if (resolvedKey == null) {
+            byte[] seed = new byte[KEY_SIZE_BITS / 8];
             new SecureRandom().nextBytes(seed);
-            this.fallbackKey = new SecretKeySpec(seed, "AES");
+            this.secretKey = new SecretKeySpec(seed, "AES");
+            this.androidKeyStoreBacked = false;
         } else {
-            this.fallbackKey = key;
+            this.secretKey = resolvedKey;
+            this.androidKeyStoreBacked = keyStoreBacked;
         }
     }
 
-    /* TSK-20260804-003.1 - Helper constructor for custom SecretKey injection in unit testing */
+    /* TSK-20260804-003.1 - Constructor for custom SecretKey injection in unit testing */
     public CryptographyManager(SecretKey customKey) {
-        this.fallbackKey = Objects.requireNonNull(customKey, "customKey must not be null");
+        this.secretKey = Objects.requireNonNull(customKey, "customKey must not be null");
+        this.androidKeyStoreBacked = false;
+    }
+
+    /**
+     * [TSK-20261223-001] Returns whether the active key is backed by AndroidKeyStore.
+     */
+    public boolean isAndroidKeyStoreBacked() {
+        return androidKeyStoreBacked;
     }
 
     /**
@@ -90,11 +126,15 @@ public class CryptographyManager {
 
         @Override
         public boolean equals(Object o) {
-            if (this == o) return true;
-            if (o == null || getClass() != o.getClass()) return false;
+            if (this == o) {
+                return true;
+            }
+            if (o == null || getClass() != o.getClass()) {
+                return false;
+            }
             EncryptedData that = (EncryptedData) o;
-            return Objects.equals(base64Ciphertext, that.base64Ciphertext) &&
-                   Objects.equals(base64Iv, that.base64Iv);
+            return Objects.equals(base64Ciphertext, that.base64Ciphertext)
+                && Objects.equals(base64Iv, that.base64Iv);
         }
 
         @Override
@@ -104,7 +144,9 @@ public class CryptographyManager {
     }
 
     /**
-     * [TSK-20260804-003.1] Encrypts raw text using AES-256-GCM.
+     * [TSK-20260804-003.1] [TSK-20261223-001] Encrypts raw text using AES-256-GCM.
+     * Uses AndroidKeyStore-generated IVs when KeyStore-backed, and SecureRandom IVs on JVM fallback.
+     *
      * @param plainText Cleartext string to encrypt.
      * @return EncryptedData containing base64 ciphertext and base64 IV.
      */
@@ -112,10 +154,19 @@ public class CryptographyManager {
         Objects.requireNonNull(plainText, "plainText must not be null");
         try {
             Cipher cipher = Cipher.getInstance(TRANSFORMATION);
-            byte[] iv = new byte[IV_LENGTH_BYTES];
-            new SecureRandom().nextBytes(iv);
-            GCMParameterSpec spec = new GCMParameterSpec(GCM_TAG_LENGTH_BITS, iv);
-            cipher.init(Cipher.ENCRYPT_MODE, getSecretKey(), spec);
+            byte[] iv;
+            if (androidKeyStoreBacked) {
+                cipher.init(Cipher.ENCRYPT_MODE, getSecretKey());
+                iv = cipher.getIV();
+                if (iv == null || iv.length == 0) {
+                    throw new IllegalStateException("AndroidKeyStore cipher failed to generate IV");
+                }
+            } else {
+                iv = new byte[IV_LENGTH_BYTES];
+                new SecureRandom().nextBytes(iv);
+                GCMParameterSpec spec = new GCMParameterSpec(GCM_TAG_LENGTH_BITS, iv);
+                cipher.init(Cipher.ENCRYPT_MODE, getSecretKey(), spec);
+            }
 
             byte[] ciphertextBytes = cipher.doFinal(plainText.getBytes(StandardCharsets.UTF_8));
             String base64Ciphertext = encodeBase64(ciphertextBytes);
@@ -123,12 +174,14 @@ public class CryptographyManager {
 
             return new EncryptedData(base64Ciphertext, base64Iv);
         } catch (Exception e) {
+            LOGGER.log(Level.SEVERE, "[TSK-20261223-001] Failed to encrypt data", e);
             throw new IllegalStateException("Failed to encrypt data", e);
         }
     }
 
     /**
-     * [TSK-20260804-003.1] Decrypts base64 ciphertext using the corresponding base64 IV.
+     * [TSK-20260804-003.1] [TSK-20261223-001] Decrypts base64 ciphertext using the corresponding base64 IV.
+     *
      * @param base64Ciphertext Encrypted text in Base64 format.
      * @param base64Iv Initialization Vector in Base64 format.
      * @return Decrypted plain text string.
@@ -147,13 +200,14 @@ public class CryptographyManager {
             byte[] plainTextBytes = cipher.doFinal(ciphertextBytes);
             return new String(plainTextBytes, StandardCharsets.UTF_8);
         } catch (Exception e) {
+            LOGGER.log(Level.SEVERE, "[TSK-20261223-001] Failed to decrypt data", e);
             throw new IllegalStateException("Failed to decrypt data", e);
         }
     }
 
     /* TSK-20260804-003.1 - Retrieves the active SecretKey */
     private SecretKey getSecretKey() {
-        return fallbackKey;
+        return secretKey;
     }
 
     /* TSK-20260804-003.1 - Safe Base64 encoder helper compatible with standard Java and Android */

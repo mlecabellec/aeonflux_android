@@ -45,6 +45,19 @@ Focuses on repository build commands, project roadmap milestones, and task logs.
 Focuses on development toolchain provisioning, environment activation scripts, launchers, and virtual device management.
 - [Android-Kit Provisioner & Environment Guide](environment/android_kit.md): Automated Cybernetic TUI manager (`helpers/android_kit_setup.py`), activation scripts, turn-key launchers, and Pixel 5/8 AVD setup.
 
+---
+
+## 🚀 Topic F: Google Play Publication & Release Readiness
+Focuses on Google Play Console submission workflows, store listing metadata, policy declarations, technical compliance, and pre-release audit findings.
+- [Publication Overview & Master Checklist](publication/README.md): Release readiness overview and end-to-end checklist.
+- [Administrative & Play Console Guide](publication/administrative_guide.md): Step-by-step Play Console workflow, field values, asset specs, Data Safety, and closed testing rules.
+- [Technical Requirements & Quality Constraints](publication/technical_requirements.md): Target API 36, 16 KB page sizes, AAB packaging, R8/signing, FGS/permissions, WebView security, and Android Vitals.
+- [Codebase Compliance Audit Report](publication/audit_report.md): Line-by-line review of AeonFlux against Google Play criteria and prioritized remediation roadmap.
+- [Privacy Policy](publication/privacy_policy.md): Ready-to-host Privacy Policy aligned with AeonFlux's zero-tracking offline-first design.
+- [CS-0040 Google Play Compliance Standards](architecture/CS-0040.md): Permanent project ruleset enforced by `helpers/verify_play_compliance.sh` and CI/CD workflows.
+- [TSK-20261223-001 Publication Task Tracker](project/tasks/TSK-20261223-001.md): Done, ongoing, and upcoming tasks (with explicit Google Play Console account-owner actions).
+- [REVIEW-00001 Pre-Publication Review](project/reviews/2026/12/REVIEW-00001.md): Formal compliance review record.
+
 
 
 

@@ -31,6 +31,7 @@ nav:
       - "CS-0010 Quality Standards": architecture/CS-0010.md
       - "CS-0020 AI Agent Rules": architecture/CS-0020.md
       - "CS-0030 Java Coding Rules": architecture/CS-0030.md
+      - "CS-0040 Google Play Compliance": architecture/CS-0040.md
   - Architecture:
       - Architecture Index: architecture/README.md
       - Data Model: architecture/data_model.md
@@ -39,10 +40,19 @@ nav:
   - Specifications:
       - Specifications Index: specifications/README.md
       - AeonFlux Spec: specifications/aeon_flux.md
+  - Publication:
+      - Publication Overview: publication/README.md
+      - Administrative & Play Console Guide: publication/administrative_guide.md
+      - Technical Requirements: publication/technical_requirements.md
+      - Codebase Audit Report: publication/audit_report.md
+      - Privacy Policy: publication/privacy_policy.md
   - Project Management:
       - Milestones: project/milestones/README.md
-      - Reviews: project/reviews/README.md
+      - Reviews:
+          - Reviews Index: project/reviews/README.md
+          - "REVIEW-00001 Google Play Readiness": project/reviews/2026/12/REVIEW-00001.md
       - Tasks:
           - "TSK-20260804-001 Documentation Setup": project/tasks/TSK-20260804-001.md
           - "TSK-20260804-002 Initialize Components": project/tasks/TSK-20260804-002.md
           - "TSK-20260804-003 Initialize SQLite Room Database": project/tasks/TSK-20260804-003.md
+          - "TSK-20261223-001 Google Play Publication": project/tasks/TSK-20261223-001.md

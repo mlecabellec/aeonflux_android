@@ -75,4 +75,24 @@ public class CryptographyManagerTest {
         assertEquals("Same fields should yield same hashCode", data1.hashCode(), data2.hashCode());
         assertNotEquals("Different fields should yield equals == false", data1, data3);
     }
+
+    @Test
+    public void testDistinctIvsGeneratedPerEncryption() {
+        CryptographyManager.EncryptedData first = cryptoManager.encrypt("same-payload");
+        CryptographyManager.EncryptedData second = cryptoManager.encrypt("same-payload");
+
+        assertNotEquals("Each encryption must produce a fresh random IV", first.getBase64Iv(), second.getBase64Iv());
+        assertEquals("same-payload", cryptoManager.decrypt(first.getBase64Ciphertext(), first.getBase64Iv()));
+        assertEquals("same-payload", cryptoManager.decrypt(second.getBase64Ciphertext(), second.getBase64Iv()));
+    }
+
+    @Test
+    public void testCustomKeyConstructorNullRejection() {
+        try {
+            new CryptographyManager(null);
+            fail("Expected NullPointerException for null customKey");
+        } catch (NullPointerException expected) {
+            assertEquals("customKey must not be null", expected.getMessage());
+        }
+    }
 }

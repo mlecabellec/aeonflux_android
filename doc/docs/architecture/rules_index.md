@@ -33,3 +33,14 @@ Regulations governing class structures, memory scopes, and type checking:
   - OOP patterns for complex flows (State, Strategy, Factory).
   - Explicit types (strict exclusion of `var` syntax).
   - Bounded resources scopes (`try-with-resources`).
+
+---
+
+## 🚀 Google Play Compliance & Release Standards
+
+Regulations governing Google Play Store technical requirements, security hardening, and release verification:
+- **Standard**: [Constraint CS-0040 Google Play Compliance Standards](CS-0040.md)
+  - Target API 36 (`compileSdk` / `targetSdk`), 16 KB memory page alignment (NDK r28+ & AGP 8.7+), and baseline 64-bit ISA safety.
+  - Release R8 shrinking (`proguard-rules.pro`), adaptive launcher icons, externalized upload signing, and native debug symbols.
+  - Least-privilege permissions, component export isolation, KeyStore AES-256-GCM, WebView hardening, and Room migration safety.
+  - Android 15/16 edge-to-edge insets, predictive back navigation, and accurate Privacy Policy / Data Safety / license disclosures.
