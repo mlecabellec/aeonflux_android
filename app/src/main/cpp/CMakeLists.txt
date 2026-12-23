@@ -10,11 +10,12 @@ set(CMAKE_CXX_STANDARD 17)
 # Enable 16KB page alignment support for Android 15/16+
 set(CMAKE_SHARED_LINKER_FLAGS "${CMAKE_SHARED_LINKER_FLAGS} -Wl,-z,max-page-size=16384")
 
-# Enable C/C++ compiler optimizations for ggml matrix math
-set(CMAKE_C_FLAGS_RELEASE "-O3 -ffast-math")
-set(CMAKE_CXX_FLAGS_RELEASE "-O3 -ffast-math")
-set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -O3 -ffast-math")
-set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -O3 -ffast-math")
+# Enable C/C++ compiler optimizations for ggml matrix math while preserving
+# IEEE-754 INFINITY/NaN semantics required by whisper.cpp logit masking (-INFINITY)
+set(CMAKE_C_FLAGS_RELEASE "-O3 -ffast-math -fno-finite-math-only")
+set(CMAKE_CXX_FLAGS_RELEASE "-O3 -ffast-math -fno-finite-math-only")
+set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -O3 -ffast-math -fno-finite-math-only")
+set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -O3 -ffast-math -fno-finite-math-only")
 
 # [CS-0040.3] Target baseline ISA per ABI to prevent SIGILL crashes on older hardware
 if (${ANDROID_ABI} STREQUAL "arm64-v8a")

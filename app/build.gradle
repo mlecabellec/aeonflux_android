@@ -13,8 +13,8 @@ pmd {
 }
 
 task pmdCheck(type: Pmd) {
-    description 'Run PMD static code analysis on Java source files'
-    group 'verification'
+    description = 'Run PMD static code analysis on Java source files'
+    group = 'verification'
     source 'src/main/java'
     include '**/*.java'
     reports {
@@ -30,8 +30,8 @@ checkstyle {
 }
 
 task checkstyleCheck(type: Checkstyle) {
-    description 'Run Checkstyle static code analysis on Java source files'
-    group 'verification'
+    description = 'Run Checkstyle static code analysis on Java source files'
+    group = 'verification'
     source 'src/main/java'
     include '**/*.java'
     classpath = files()
@@ -89,7 +89,7 @@ def hasRealReleaseSigning = resolvedStoreFile != null &&
     releaseKeyPassword != null
 
 def usingDummyKeystore = false
-def dummyKeystoreFile = new File(project.buildDir, 'tmp/dummy-keystore/aeonflux-dummy.jks')
+def dummyKeystoreFile = layout.buildDirectory.file('tmp/dummy-keystore/aeonflux-dummy.jks').get().asFile
 def dummyKeystoreAlias = 'aeonflux-dummy'
 def dummyKeystorePass = 'aeonflux-dummy-not-for-play'
 def ensureDummyKeystore = {
@@ -160,9 +160,9 @@ if (usingDummyKeystore) {
 }
 
 android {
-    namespace 'com.aeonflux.app'
-    compileSdk 36
-    ndkVersion "28.2.13676358"
+    namespace = 'com.aeonflux.app'
+    compileSdk = 36
+    ndkVersion = "28.2.13676358"
 
     defaultConfig {
         applicationId 'com.aeonflux.app'
@@ -193,8 +193,8 @@ android {
 
     externalNativeBuild {
         cmake {
-            path "src/main/cpp/CMakeLists.txt"
-            version "3.22.1"
+            path = file("src/main/cpp/CMakeLists.txt")
+            version = "3.22.1"
         }
     }
 
@@ -212,14 +212,14 @@ android {
     buildTypes {
         release {
             // [CS-0040.5] [CS-0040.6] Enable R8 shrinking, resource shrinking, and native debug symbols
-            minifyEnabled true
-            shrinkResources true
+            minifyEnabled = true
+            shrinkResources = true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
             ndk {
                 debugSymbolLevel = 'SYMBOL_TABLE'
             }
             if (hasReleaseSigning) {
-                signingConfig signingConfigs.release
+                signingConfig = signingConfigs.release
             }
         }
     }
@@ -230,7 +230,7 @@ android {
     }
 
     buildFeatures {
-        viewBinding true
+        viewBinding = true
     }
 
     testOptions {

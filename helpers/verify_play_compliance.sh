@@ -18,8 +18,8 @@ fail() { echo "[FAIL] $1"; FAILURES=$((FAILURES + 1)); }
 echo "=== [CS-0040] Google Play Compliance Verification ==="
 
 # 1. [CS-0040.1] Target & Compile SDK >= 36
-COMPILE_SDK=$(grep -E '^\s*compileSdk\s+[0-9]+' "$ROOT_DIR/app/build.gradle" | awk '{print $2}' | head -n 1 || echo 0)
-TARGET_SDK=$(grep -E '^\s*targetSdk\s+[0-9]+' "$ROOT_DIR/app/build.gradle" | awk '{print $2}' | head -n 1 || echo 0)
+COMPILE_SDK=$(grep -E '^\s*compileSdk\s*=?\s*[0-9]+' "$ROOT_DIR/app/build.gradle" | sed -E 's/.*compileSdk\s*=?\s*([0-9]+).*/\1/' | head -n 1 || echo 0)
+TARGET_SDK=$(grep -E '^\s*targetSdk\s*=?\s*[0-9]+' "$ROOT_DIR/app/build.gradle" | sed -E 's/.*targetSdk\s*=?\s*([0-9]+).*/\1/' | head -n 1 || echo 0)
 if [ "${COMPILE_SDK:-0}" -ge 36 ] && [ "${TARGET_SDK:-0}" -ge 36 ]; then
     pass "CS-0040.1: compileSdk=$COMPILE_SDK, targetSdk=$TARGET_SDK (>= 36)"
 else
@@ -27,8 +27,8 @@ else
 fi
 
 # 2. [CS-0040.5] R8 Shrinking & ProGuard rules
-if grep -qE '^\s*minifyEnabled\s+true' "$ROOT_DIR/app/build.gradle" && \
-   grep -qE '^\s*shrinkResources\s+true' "$ROOT_DIR/app/build.gradle" && \
+if grep -qE '^\s*minifyEnabled\s*=?\s*true' "$ROOT_DIR/app/build.gradle" && \
+   grep -qE '^\s*shrinkResources\s*=?\s*true' "$ROOT_DIR/app/build.gradle" && \
    [ -f "$ROOT_DIR/app/proguard-rules.pro" ]; then
     pass "CS-0040.5: minifyEnabled=true, shrinkResources=true, proguard-rules.pro present"
 else

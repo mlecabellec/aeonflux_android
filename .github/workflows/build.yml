@@ -33,7 +33,7 @@ jobs:
             "cmake;3.22.1"
 
       - name: Setup Gradle Wrapper Cache
-        uses: gradle/actions/setup-gradle@v4
+        uses: gradle/actions/setup-gradle@v6
 
       - name: Run Static Analysis (Checkstyle, PMD & Android Lint)
         run: |
@@ -63,7 +63,7 @@ jobs:
           ./helpers/verify_play_compliance.sh app/build/outputs/bundle/release/app-release.aab
 
       - name: Upload Release AAB & Mapping Artifacts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: aeonflux-release-bundle
           path: |
@@ -92,7 +92,7 @@ jobs:
           distribution: 'temurin'
 
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: '3.11'
           cache: 'pip'
@@ -115,13 +115,13 @@ jobs:
         working-directory: doc
 
       - name: Upload Documentation Site Artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: aeonflux-android-docs-site
           path: doc/site/
 
       - name: Upload PDF Manual Artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: aeonflux-android-docs-pdf
           path: doc/documentation.pdf

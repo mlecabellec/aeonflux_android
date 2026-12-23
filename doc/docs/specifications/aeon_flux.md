@@ -15,13 +15,13 @@
 ---
 
 ## Table of Contents
-1. [Introduction & Project Vision](#1-introduction--project-vision)
-2. [Tech Stack & Environment Recommendations](#2-tech-stack--environment-recommendations)
+1. [Introduction & Project Vision](#1-introduction-project-vision)
+2. [Tech Stack & Environment Recommendations](#2-tech-stack-environment-recommendations)
 3. [Detailed Functional Specifications (Requirements Matrix)](#3-detailed-functional-specifications-requirements-matrix)
-4. [System Architecture & API Specifications](#4-system-architecture--api-specifications)
-5. [Project Structure Specifications & Antigravity CLI Governance](#5-project-structure-specifications--antigravity-cli-governance)
-6. [Quality Standards, Test Strategy & Formal Quality Assurance](#6-quality-standards-test-strategy--formal-quality-assurance)
-7. [Roadmap & Kick-Off Instructions for Antigravity CLI](#7-roadmap--kick-off-instructions-for-antigravity-cli)
+4. [System Architecture & API Specifications](#4-system-architecture-api-specifications)
+5. [Project Structure Specifications & Antigravity CLI Governance](#5-project-structure-specifications-antigravity-cli-governance)
+6. [Quality Standards, Test Strategy & Formal Quality Assurance](#6-quality-standards-testing-strategy-formal-quality-assurance)
+7. [Roadmap & Kick-Off Instructions for Antigravity CLI](#7-roadmap-kick-off-instructions-for-antigravity-cli)
 
 ---
 
