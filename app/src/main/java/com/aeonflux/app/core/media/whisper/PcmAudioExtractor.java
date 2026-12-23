@@ -271,10 +271,19 @@ public class PcmAudioExtractor {
             return createSilenceBuffer(windowMs);
         } finally {
             if (decoder != null) {
-                try { decoder.stop(); decoder.release(); } catch (Throwable ignored) {}
+                try {
+                    decoder.stop();
+                    decoder.release();
+                } catch (Throwable ignored) {
+                    // Ignored during cleanup
+                }
             }
             if (extractor != null) {
-                try { extractor.release(); } catch (Throwable ignored) {}
+                try {
+                    extractor.release();
+                } catch (Throwable ignored) {
+                    // Ignored during cleanup
+                }
             }
         }
     }

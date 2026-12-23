@@ -35,3 +35,6 @@ keystore.properties
 *.jks
 *.keystore
 
+# Scratch directory
+scratch/
+

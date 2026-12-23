@@ -78,8 +78,12 @@ public class OpmlItem {
 
     @Override
     public boolean equals(Object o) {
-        if (this == o) return true;
-        if (o == null || getClass() != o.getClass()) return false;
+        if (this == o) {
+            return true;
+        }
+        if (o == null || getClass() != o.getClass()) {
+            return false;
+        }
         OpmlItem opmlItem = (OpmlItem) o;
         return Objects.equals(title, opmlItem.title) &&
                Objects.equals(xmlUrl, opmlItem.xmlUrl) &&

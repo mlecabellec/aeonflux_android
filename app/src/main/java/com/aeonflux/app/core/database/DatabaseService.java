@@ -69,7 +69,9 @@ public class DatabaseService {
 
     @SuppressWarnings("unchecked")
     private <T> void notifyCreated(T entity) {
-        if (entity == null) return;
+        if (entity == null) {
+            return;
+        }
         CopyOnWriteArrayList<OnEntityChangeListener<?>> list = listeners.get(entity.getClass());
         if (list != null) {
             for (OnEntityChangeListener<?> l : list) {
@@ -80,7 +82,9 @@ public class DatabaseService {
 
     @SuppressWarnings("unchecked")
     private <T> void notifyUpdated(T entity) {
-        if (entity == null) return;
+        if (entity == null) {
+            return;
+        }
         CopyOnWriteArrayList<OnEntityChangeListener<?>> list = listeners.get(entity.getClass());
         if (list != null) {
             for (OnEntityChangeListener<?> l : list) {
@@ -91,7 +95,9 @@ public class DatabaseService {
 
     @SuppressWarnings("unchecked")
     private <T> void notifyDeleted(T entity) {
-        if (entity == null) return;
+        if (entity == null) {
+            return;
+        }
         CopyOnWriteArrayList<OnEntityChangeListener<?>> list = listeners.get(entity.getClass());
         if (list != null) {
             for (OnEntityChangeListener<?> l : list) {
@@ -248,7 +254,9 @@ public class DatabaseService {
 
     public int getPropertyInt(String entityType, String entityId, String key, int defaultValue) {
         String val = getPropertyString(entityType, entityId, key);
-        if (val == null) return defaultValue;
+        if (val == null) {
+            return defaultValue;
+        }
         try {
             return Integer.parseInt(val);
         } catch (NumberFormatException e) {
@@ -258,13 +266,17 @@ public class DatabaseService {
 
     public boolean getPropertyBoolean(String entityType, String entityId, String key, boolean defaultValue) {
         String val = getPropertyString(entityType, entityId, key);
-        if (val == null) return defaultValue;
+        if (val == null) {
+            return defaultValue;
+        }
         return Boolean.parseBoolean(val);
     }
 
     public double getPropertyDouble(String entityType, String entityId, String key, double defaultValue) {
         String val = getPropertyString(entityType, entityId, key);
-        if (val == null) return defaultValue;
+        if (val == null) {
+            return defaultValue;
+        }
         try {
             return Double.parseDouble(val);
         } catch (NumberFormatException e) {

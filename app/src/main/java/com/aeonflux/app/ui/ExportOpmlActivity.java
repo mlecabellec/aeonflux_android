@@ -21,7 +21,6 @@ import com.aeonflux.app.core.opml.OpmlExporter;
 import dagger.hilt.android.AndroidEntryPoint;
 import java.io.OutputStream;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -57,7 +56,9 @@ public class ExportOpmlActivity extends AppCompatActivity {
     }
 
     private void onTargetFileSelected(Uri uri) {
-        if (uri == null) return;
+        if (uri == null) {
+            return;
+        }
         textStatus.setText("Exporting sources to: " + uri.getPath());
         btnExportFile.setEnabled(false);
 

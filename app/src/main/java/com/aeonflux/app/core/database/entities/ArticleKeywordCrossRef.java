@@ -61,8 +61,12 @@ public class ArticleKeywordCrossRef {
 
     @Override
     public boolean equals(Object o) {
-        if (this == o) return true;
-        if (o == null || getClass() != o.getClass()) return false;
+        if (this == o) {
+            return true;
+        }
+        if (o == null || getClass() != o.getClass()) {
+            return false;
+        }
         ArticleKeywordCrossRef that = (ArticleKeywordCrossRef) o;
         return Objects.equals(articleId, that.articleId) && Objects.equals(keywordId, that.keywordId);
     }

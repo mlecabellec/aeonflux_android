@@ -68,8 +68,12 @@ public class PropertyEntity {
 
     @Override
     public boolean equals(Object o) {
-        if (this == o) return true;
-        if (o == null || getClass() != o.getClass()) return false;
+        if (this == o) {
+            return true;
+        }
+        if (o == null || getClass() != o.getClass()) {
+            return false;
+        }
         PropertyEntity that = (PropertyEntity) o;
         return id == that.id &&
                Objects.equals(entityType, that.entityType) &&

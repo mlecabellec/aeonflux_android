@@ -61,8 +61,12 @@ public class ArticleLabelCrossRef {
 
     @Override
     public boolean equals(Object o) {
-        if (this == o) return true;
-        if (o == null || getClass() != o.getClass()) return false;
+        if (this == o) {
+            return true;
+        }
+        if (o == null || getClass() != o.getClass()) {
+            return false;
+        }
         ArticleLabelCrossRef that = (ArticleLabelCrossRef) o;
         return Objects.equals(articleId, that.articleId) && Objects.equals(labelId, that.labelId);
     }

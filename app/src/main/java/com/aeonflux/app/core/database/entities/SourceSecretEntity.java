@@ -68,8 +68,12 @@ public class SourceSecretEntity {
 
     @Override
     public boolean equals(Object o) {
-        if (this == o) return true;
-        if (o == null || getClass() != o.getClass()) return false;
+        if (this == o) {
+            return true;
+        }
+        if (o == null || getClass() != o.getClass()) {
+            return false;
+        }
         SourceSecretEntity that = (SourceSecretEntity) o;
         return Objects.equals(sourceId, that.sourceId) &&
                Objects.equals(secretKey, that.secretKey) &&

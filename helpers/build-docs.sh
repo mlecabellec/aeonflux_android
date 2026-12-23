@@ -136,15 +136,17 @@ setup_mkdocs_kit() {
         
         info "Installing mkdocs-kit and all declared Python dependencies..."
         "$MKDOCS_KIT_VENV/bin/pip" install --upgrade pip
-        "$MKDOCS_KIT_VENV/bin/pip" install "setuptools<82.0.0"
+        "$MKDOCS_KIT_VENV/bin/pip" install "setuptools<82.0.0" "lxml>=3.1.0"
         "$MKDOCS_KIT_VENV/bin/pip" install "$MKDOCS_KIT_DIR"
+        "$MKDOCS_KIT_VENV/bin/python3" -c "import lxml, lxml.etree, docx, cairosvg, mkdocs, weasyprint; print('[INFO] Verified mkdocs-kit Python deps (lxml ' + lxml.__version__ + ')')"
         success "Virtual environment setup complete."
     else
         info "Using cached Python virtual environment."
-        if [ "$REFRESH" = true ] || ! "$MKDOCS_KIT_VENV/bin/python3" -c "import lxml, docx, cairosvg, mkdocs, weasyprint" >/dev/null 2>&1; then
+        if [ "$REFRESH" = true ] || ! "$MKDOCS_KIT_VENV/bin/python3" -c "import lxml, lxml.etree, docx, cairosvg, mkdocs, weasyprint" >/dev/null 2>&1; then
             info "Synchronizing mkdocs-kit Python dependencies (lxml, python-docx, cairosvg, etc.)..."
-            "$MKDOCS_KIT_VENV/bin/pip" install "setuptools<82.0.0"
+            "$MKDOCS_KIT_VENV/bin/pip" install "setuptools<82.0.0" "lxml>=3.1.0"
             "$MKDOCS_KIT_VENV/bin/pip" install "$MKDOCS_KIT_DIR"
+            "$MKDOCS_KIT_VENV/bin/python3" -c "import lxml, lxml.etree, docx, cairosvg, mkdocs, weasyprint; print('[INFO] Verified mkdocs-kit Python deps (lxml ' + lxml.__version__ + ')')"
         fi
     fi
 }

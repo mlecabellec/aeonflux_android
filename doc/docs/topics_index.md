@@ -7,15 +7,15 @@ This index organizes the AeonFlux Android Client documentation by developer topi
 ## 📱 Topic A: Reactive MVVM & DB Binding
 Focuses on UI components, Room database as Single Source of Truth (SSOT), LiveData reactivity, and Dagger Hilt dependency injection.
 - [Architecture Overview](architecture/README.md): Details on Clean Architecture layers, reactive database pattern, and packages setup.
-- [App Database Handler](file:///home/m/git/aeonflux_android/app/src/main/java/com/aeonflux/app/core/database/AppDatabase.java): Database class definitions.
-- [Feed Data Access Object (DAO)](file:///home/m/git/aeonflux_android/app/src/main/java/com/aeonflux/app/core/database/daos/FeedDao.java): Room entity queries.
+- [App Database Handler](reports/DataLayer/db_implementation_details.md): Room `AppDatabase` (`app/src/main/java/com/aeonflux/app/core/database/AppDatabase.java`) schema and class definitions.
+- [Data Access Objects (DAOs)](reports/DataLayer/dao_report_v2.md): Room entity queries (`SourceDao`, `ArticleDao`, `LabelDao`, `KeywordDao`, `PropertyDao`, `SecretDao`, `SettingDao`).
 
 ---
 
 ## 🎧 Topic B: Background Media Playback
 Focuses on persistent background service executions, audio sample handling, and Android Media3 ExoPlayer configurations.
 - [ExoPlayer Service](architecture/README.md#architecture-guidelines): Background playback service using `MediaLibraryService`.
-- [PlaybackService implementation](file:///home/m/git/aeonflux_android/app/src/main/java/com/aeonflux/app/core/media/PlaybackService.java): ExoPlayer wrapper.
+- [PlaybackService Implementation](reports/PlaybackService.md): ExoPlayer wrapper (`app/src/main/java/com/aeonflux/app/core/media/PlaybackService.java`).
 
 ---
 

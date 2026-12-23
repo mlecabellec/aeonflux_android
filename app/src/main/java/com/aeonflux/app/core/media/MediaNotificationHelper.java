@@ -134,7 +134,9 @@ public class MediaNotificationHelper {
         try {
             LOGGER.info("[TSK-20260809-002.8] Displaying media notification for title: " + title + ", isAudio: " + isAudio + ", isPlaying: " + isPlaying);
             NotificationManager nm = (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
-            if (nm == null) return;
+            if (nm == null) {
+                return;
+            }
 
             Notification notification = buildMediaNotification(context, title, mediaUrl, isAudio, isPlaying);
             nm.notify(NOTIFICATION_ID, notification);

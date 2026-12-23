@@ -7,7 +7,6 @@ package com.aeonflux.app.ui;
 import android.content.Intent;
 import android.graphics.Color;
 import android.net.Uri;
-import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -22,6 +21,7 @@ import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -119,8 +119,12 @@ public class AudioPlaybackActivity extends AppCompatActivity {
 
         TextView titleView = findViewById(R.id.text_audio_title);
         TextView urlView = findViewById(R.id.text_audio_url);
-        if (titleView != null) titleView.setText(audioTitle);
-        if (urlView != null) urlView.setText(audioUrl);
+        if (titleView != null) {
+            titleView.setText(audioTitle);
+        }
+        if (urlView != null) {
+            urlView.setText(audioUrl);
+        }
 
         // NOTE: Do NOT call updateTranscriptDisplay() here — duration is not yet resolved.
         // Transcription is started inside onPrepared() once MediaPlayer has the real duration.
@@ -226,10 +230,18 @@ public class AudioPlaybackActivity extends AppCompatActivity {
             Button btnFwd5 = findViewById(R.id.btn_jump_forward_5);
             Button btnFwd30 = findViewById(R.id.btn_jump_forward_30);
 
-            if (btnBack30 != null) btnBack30.setOnClickListener(v -> seekRelative(-30000));
-            if (btnBack5 != null) btnBack5.setOnClickListener(v -> seekRelative(-5000));
-            if (btnFwd5 != null) btnFwd5.setOnClickListener(v -> seekRelative(5000));
-            if (btnFwd30 != null) btnFwd30.setOnClickListener(v -> seekRelative(30000));
+            if (btnBack30 != null) {
+                btnBack30.setOnClickListener(v -> seekRelative(-30000));
+            }
+            if (btnBack5 != null) {
+                btnBack5.setOnClickListener(v -> seekRelative(-5000));
+            }
+            if (btnFwd5 != null) {
+                btnFwd5.setOnClickListener(v -> seekRelative(5000));
+            }
+            if (btnFwd30 != null) {
+                btnFwd30.setOnClickListener(v -> seekRelative(30000));
+            }
 
             Button btnSpeed80 = findViewById(R.id.btn_speed_80);
             Button btnSpeed100 = findViewById(R.id.btn_speed_100);
@@ -237,11 +249,21 @@ public class AudioPlaybackActivity extends AppCompatActivity {
             Button btnSpeed120 = findViewById(R.id.btn_speed_120);
             Button btnSpeed150 = findViewById(R.id.btn_speed_150);
 
-            if (btnSpeed80 != null) btnSpeed80.setOnClickListener(v -> setPlaybackSpeed(0.8f));
-            if (btnSpeed100 != null) btnSpeed100.setOnClickListener(v -> setPlaybackSpeed(1.0f));
-            if (btnSpeed110 != null) btnSpeed110.setOnClickListener(v -> setPlaybackSpeed(1.1f));
-            if (btnSpeed120 != null) btnSpeed120.setOnClickListener(v -> setPlaybackSpeed(1.2f));
-            if (btnSpeed150 != null) btnSpeed150.setOnClickListener(v -> setPlaybackSpeed(1.5f));
+            if (btnSpeed80 != null) {
+                btnSpeed80.setOnClickListener(v -> setPlaybackSpeed(0.8f));
+            }
+            if (btnSpeed100 != null) {
+                btnSpeed100.setOnClickListener(v -> setPlaybackSpeed(1.0f));
+            }
+            if (btnSpeed110 != null) {
+                btnSpeed110.setOnClickListener(v -> setPlaybackSpeed(1.1f));
+            }
+            if (btnSpeed120 != null) {
+                btnSpeed120.setOnClickListener(v -> setPlaybackSpeed(1.2f));
+            }
+            if (btnSpeed150 != null) {
+                btnSpeed150.setOnClickListener(v -> setPlaybackSpeed(1.5f));
+            }
 
         } catch (Exception e) {
             LOGGER.log(Level.SEVERE, "[TSK-20260809-002.3] Exception setting up playback controls.", e);
@@ -297,7 +319,9 @@ public class AudioPlaybackActivity extends AppCompatActivity {
     }
 
     private void updateTranscriptDisplay(long startOffsetMs) {
-        if (recyclerTranscript == null || transcriptAdapter == null) return;
+        if (recyclerTranscript == null || transcriptAdapter == null) {
+            return;
+        }
 
         if (!whisperEngine.isEnabled()) {
             List<AudioTranscriptLine> disabledLines = new ArrayList<>();
@@ -386,8 +410,12 @@ public class AudioPlaybackActivity extends AppCompatActivity {
                     seekBar.setProgress((int) current);
                 }
 
-                if (textCurrentTime != null) textCurrentTime.setText(formatTime(current));
-                if (textTotalTime != null) textTotalTime.setText(formatTime(total));
+                if (textCurrentTime != null) {
+                    textCurrentTime.setText(formatTime(current));
+                }
+                if (textTotalTime != null) {
+                    textTotalTime.setText(formatTime(total));
+                }
 
                 if (transcriptAdapter != null) {
                     int activeIndex = transcriptAdapter.updateActivePosition(current);
@@ -441,11 +469,8 @@ public class AudioPlaybackActivity extends AppCompatActivity {
         super.onStart();
         try {
             android.content.IntentFilter filter = new android.content.IntentFilter(com.aeonflux.app.core.media.MediaNotificationHelper.ACTION_STOP_MEDIA);
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                registerReceiver(stopReceiver, filter, RECEIVER_NOT_EXPORTED);
-            } else {
-                registerReceiver(stopReceiver, filter);
-            }
+            ContextCompat.registerReceiver(
+                    this, stopReceiver, filter, ContextCompat.RECEIVER_NOT_EXPORTED);
         } catch (Exception e) {
             LOGGER.log(Level.FINE, "[TSK-20260809-002.8] Exception registering stopReceiver", e);
         }

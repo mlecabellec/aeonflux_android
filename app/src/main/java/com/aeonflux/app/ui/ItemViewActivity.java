@@ -22,9 +22,7 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import com.aeonflux.app.R;
 import com.aeonflux.app.core.database.DatabaseService;
-import com.aeonflux.app.core.database.entities.ArticleEntity;
 
-import java.util.Objects;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
@@ -83,9 +81,15 @@ public class ItemViewActivity extends AppCompatActivity {
 
                 long rawDate = intent.getLongExtra(EXTRA_PUBLISHED_AT, 0L);
                 String formattedDate = formatTimestamp(rawDate);
-                if (titleText != null) titleText.setText(articleTitle);
-                if (summaryText != null) summaryText.setText(intent.getStringExtra(EXTRA_SUMMARY) != null ? intent.getStringExtra(EXTRA_SUMMARY) : "No summary available.");
-                if (authorDateText != null) authorDateText.setText("Author: " + (intent.getStringExtra(EXTRA_AUTHOR) != null ? intent.getStringExtra(EXTRA_AUTHOR) : "Unknown") + " • Published: " + formattedDate);
+                if (titleText != null) {
+                    titleText.setText(articleTitle);
+                }
+                if (summaryText != null) {
+                    summaryText.setText(intent.getStringExtra(EXTRA_SUMMARY) != null ? intent.getStringExtra(EXTRA_SUMMARY) : "No summary available.");
+                }
+                if (authorDateText != null) {
+                    authorDateText.setText("Author: " + (intent.getStringExtra(EXTRA_AUTHOR) != null ? intent.getStringExtra(EXTRA_AUTHOR) : "Unknown") + " • Published: " + formattedDate);
+                }
             } else {
                 android.util.Log.w("AeonFlux_ItemView", "[DEBUG-LOG] getIntent() is NULL!");
             }
@@ -197,9 +201,13 @@ public class ItemViewActivity extends AppCompatActivity {
     }
 
     private String getValidSanitizedUrl() {
-        if (articleUrl == null) return "";
+        if (articleUrl == null) {
+            return "";
+        }
         String trimmed = articleUrl.trim();
-        if (trimmed.isEmpty()) return "";
+        if (trimmed.isEmpty()) {
+            return "";
+        }
         if (!trimmed.startsWith("http://") && !trimmed.startsWith("https://")) {
             if (trimmed.contains(".")) {
                 return "https://" + trimmed;

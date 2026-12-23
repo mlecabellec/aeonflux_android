@@ -4,7 +4,6 @@
  */
 package com.aeonflux.app.ui;
 
-import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
 import android.widget.Button;
@@ -32,7 +31,6 @@ import java.net.HttpURLConnection;
 import java.net.URL;
 import java.util.List;
 
-import java.util.Objects;
 import java.util.UUID;
 import java.util.concurrent.Executors;
 import javax.inject.Inject;

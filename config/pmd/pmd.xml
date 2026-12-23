@@ -15,7 +15,9 @@
         <exclude name="MethodArgumentCouldBeFinal" />
         <exclude name="OnlyOneReturn" />
     </rule>
-    <rule ref="category/java/design.xml" />
+    <rule ref="category/java/design.xml">
+        <exclude name="LoosePackageCoupling" />
+    </rule>
     <rule ref="category/java/errorprone.xml" />
     <rule ref="category/java/performance.xml" />
 </ruleset>

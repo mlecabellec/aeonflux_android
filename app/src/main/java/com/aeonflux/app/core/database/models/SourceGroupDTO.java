@@ -47,8 +47,12 @@ public class SourceGroupDTO {
 
     @Override
     public boolean equals(Object o) {
-        if (this == o) return true;
-        if (o == null || getClass() != o.getClass()) return false;
+        if (this == o) {
+            return true;
+        }
+        if (o == null || getClass() != o.getClass()) {
+            return false;
+        }
         SourceGroupDTO that = (SourceGroupDTO) o;
         return Objects.equals(labelId, that.labelId) &&
                Objects.equals(labelName, that.labelName) &&

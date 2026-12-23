@@ -15,7 +15,7 @@ jobs:
 
     steps:
       - name: Checkout Code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Set up JDK 17
         uses: actions/setup-java@v5
@@ -55,7 +55,7 @@ jobs:
           AEONFLUX_KEY_PASSWORD: ${{ secrets.AEONFLUX_KEY_PASSWORD }}
         run: |
           chmod +x ./gradlew
-          ./gradlew checkstyleCheck pmdCheck testDebugUnitTest bundleRelease
+          ./gradlew checkstyleCheck pmdCheck lintDebug testDebugUnitTest bundleRelease
 
       - name: Verify CS-0040 Google Play Compliance & 16 KB ELF Alignment
         run: |

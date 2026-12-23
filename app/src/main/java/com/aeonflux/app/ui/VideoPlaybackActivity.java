@@ -19,6 +19,7 @@ import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.ContextCompat;
 
 import com.aeonflux.app.R;
 import com.aeonflux.app.core.media.MediaPlayerEngine;
@@ -78,8 +79,12 @@ public class VideoPlaybackActivity extends AppCompatActivity implements SurfaceH
 
             TextView titleView = findViewById(R.id.text_video_title);
             TextView urlView = findViewById(R.id.text_video_url);
-            if (titleView != null) titleView.setText(videoTitle);
-            if (urlView != null) urlView.setText(videoUrl);
+            if (titleView != null) {
+                titleView.setText(videoTitle);
+            }
+            if (urlView != null) {
+                urlView.setText(videoUrl);
+            }
 
             surfaceView = findViewById(R.id.surface_video);
             if (surfaceView != null) {
@@ -164,10 +169,18 @@ public class VideoPlaybackActivity extends AppCompatActivity implements SurfaceH
             Button btnFwd5 = findViewById(R.id.btn_video_jump_forward_5);
             Button btnFwd30 = findViewById(R.id.btn_video_jump_forward_30);
 
-            if (btnBack30 != null) btnBack30.setOnClickListener(v -> seekRelative(-30000));
-            if (btnBack5 != null) btnBack5.setOnClickListener(v -> seekRelative(-5000));
-            if (btnFwd5 != null) btnFwd5.setOnClickListener(v -> seekRelative(5000));
-            if (btnFwd30 != null) btnFwd30.setOnClickListener(v -> seekRelative(30000));
+            if (btnBack30 != null) {
+                btnBack30.setOnClickListener(v -> seekRelative(-30000));
+            }
+            if (btnBack5 != null) {
+                btnBack5.setOnClickListener(v -> seekRelative(-5000));
+            }
+            if (btnFwd5 != null) {
+                btnFwd5.setOnClickListener(v -> seekRelative(5000));
+            }
+            if (btnFwd30 != null) {
+                btnFwd30.setOnClickListener(v -> seekRelative(30000));
+            }
 
             Button btnSpeed80 = findViewById(R.id.btn_video_speed_80);
             Button btnSpeed100 = findViewById(R.id.btn_video_speed_100);
@@ -175,11 +188,21 @@ public class VideoPlaybackActivity extends AppCompatActivity implements SurfaceH
             Button btnSpeed120 = findViewById(R.id.btn_video_speed_120);
             Button btnSpeed150 = findViewById(R.id.btn_video_speed_150);
 
-            if (btnSpeed80 != null) btnSpeed80.setOnClickListener(v -> setPlaybackSpeed(0.8f));
-            if (btnSpeed100 != null) btnSpeed100.setOnClickListener(v -> setPlaybackSpeed(1.0f));
-            if (btnSpeed110 != null) btnSpeed110.setOnClickListener(v -> setPlaybackSpeed(1.1f));
-            if (btnSpeed120 != null) btnSpeed120.setOnClickListener(v -> setPlaybackSpeed(1.2f));
-            if (btnSpeed150 != null) btnSpeed150.setOnClickListener(v -> setPlaybackSpeed(1.5f));
+            if (btnSpeed80 != null) {
+                btnSpeed80.setOnClickListener(v -> setPlaybackSpeed(0.8f));
+            }
+            if (btnSpeed100 != null) {
+                btnSpeed100.setOnClickListener(v -> setPlaybackSpeed(1.0f));
+            }
+            if (btnSpeed110 != null) {
+                btnSpeed110.setOnClickListener(v -> setPlaybackSpeed(1.1f));
+            }
+            if (btnSpeed120 != null) {
+                btnSpeed120.setOnClickListener(v -> setPlaybackSpeed(1.2f));
+            }
+            if (btnSpeed150 != null) {
+                btnSpeed150.setOnClickListener(v -> setPlaybackSpeed(1.5f));
+            }
 
         } catch (Exception e) {
             LOGGER.log(Level.SEVERE, "[TSK-20260809-002.4] Exception setting up video controls.", e);
@@ -235,8 +258,12 @@ public class VideoPlaybackActivity extends AppCompatActivity implements SurfaceH
                     seekBar.setProgress((int) current);
                 }
 
-                if (textCurrentTime != null) textCurrentTime.setText(formatTime(current));
-                if (textTotalTime != null) textTotalTime.setText(formatTime(total));
+                if (textCurrentTime != null) {
+                    textCurrentTime.setText(formatTime(current));
+                }
+                if (textTotalTime != null) {
+                    textTotalTime.setText(formatTime(total));
+                }
             }
         } catch (Exception e) {
             LOGGER.log(Level.FINE, "[TSK-20260809-002.4] Exception updating progress UI.", e);
@@ -262,11 +289,8 @@ public class VideoPlaybackActivity extends AppCompatActivity implements SurfaceH
         super.onStart();
         try {
             android.content.IntentFilter filter = new android.content.IntentFilter(com.aeonflux.app.core.media.MediaNotificationHelper.ACTION_STOP_MEDIA);
-            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
-                registerReceiver(stopReceiver, filter, RECEIVER_NOT_EXPORTED);
-            } else {
-                registerReceiver(stopReceiver, filter);
-            }
+            ContextCompat.registerReceiver(
+                    this, stopReceiver, filter, ContextCompat.RECEIVER_NOT_EXPORTED);
         } catch (Exception e) {
             LOGGER.log(Level.FINE, "[TSK-20260809-002.8] Exception registering stopReceiver", e);
         }
