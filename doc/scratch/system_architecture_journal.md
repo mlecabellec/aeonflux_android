@@ -1,0 +1,15 @@
+## Architecture Overview
+- Clean Architecture & MVVM pattern separating UI, Use Cases, Data layers.
+- Reactive Database: Room SSOT with LiveData observers.
+- Media Playback: Media3 / ExoPlayer Service as persistent background service.
+- Data Model: SQLite schema via Room with entities: sources, articles, keywords, labels, properties (EAV), source_secrets, settings.
+- Constraints:
+  - CS-0010: Every code element must reference a requirement/feature/task/bug.
+  - CS-0020: AI agents must link generated code to references, self‑evaluate, request human validation for architectural changes, and provide tests.
+  - CS-0030: Java standards – defensive checks, no `var`, bounded thread/object pools, try‑with‑resources, strong typing, logging levels, traceability annotations.
+- AI integration rules enforce step‑by‑step verification and multi‑method validation.
+- Client‑Backend Interaction: Android client communicates with Google App Engine backend via REST (FastAPI) endpoints for feed submission and catalog search.
+- Backend uses Firestore/Datastore, Cloud Tasks, Pub/Sub, Memorystore for caching.
+- Security & Privacy: Anonymous API keys, no personal identifiers sent.
+- Encrypted source secrets stored with AES‑GCM in `source_secrets` table.
+- Environment Recommendations: Android – Kotlin 2.0+, Jetpack Compose, Hilt, WorkManager, Media3, Room 2.6+, Ktor/Retrofit, AT Protocol SDK. Backend – Python 3.11+, FastAPI, Pydantic v2, Firestore, Cloud Tasks.
