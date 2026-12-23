@@ -17,7 +17,7 @@ package "Persistence Layer" as Pers {
   [FeedDao]
 }
 package "Media Layer" as Media {
-  [PlaybackService]
+  [PlaybackService (unregistered in 368e381)]
   [MediaSession]
 }
 

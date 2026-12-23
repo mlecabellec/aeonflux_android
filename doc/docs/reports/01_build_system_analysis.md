@@ -14,8 +14,8 @@
 | 8 | androidx-lifecycle-livedata | `androidx.lifecycle:lifecycle-livedata` | 2.7.0 |
 | 9 | room-runtime | `androidx.room:room-runtime` | 2.6.1 |
 |10 | room-compiler (annotationProcessor) | `androidx.room:room-compiler` | 2.6.1 |
-|11 | hilt-android | `com.google.dagger:hilt-android` | 2.51.1 |
-|12 | hilt-compiler (annotationProcessor) | `com.google.dagger:hilt-compiler` | 2.51.1 |
+|11 | hilt-android | `com.google.dagger:hilt-android` | 2.56.2 |
+|12 | hilt-compiler (annotationProcessor) | `com.google.dagger:hilt-compiler` | 2.56.2 |
 |13 | androidx-work-runtime | `androidx.work:work-runtime` | 2.9.0 |
 |14 | androidx-media3-exoplayer | `androidx.media3:media3-exoplayer` | 1.3.1 |
 |15 | androidx-media3-session | `androidx.media3:media3-session` | 1.3.1 |
@@ -24,7 +24,7 @@
 |18 | retrofit | `com.squareup.retrofit2:retrofit` | 2.11.0 |
 |19 | retrofit-converter-gson | `com.squareup.retrofit2:converter-gson` | 2.11.0 |
 |20 | junit (unit tests) | `junit:junit` | 4.13.2 |
-|21 | robolectric (unit tests) | `org.robolectric:robolectric` | 4.11.1 |
+|21 | robolectric (unit tests) | `org.robolectric:robolectric` | 4.14.1 |
 |22 | androidx-junit (instrumented) | `androidx.test.ext:junit` | 1.1.5 |
 |23 | androidx-espresso-core (instrumented) | `androidx.test.espresso:espresso-core` | 3.5.1 |
 |24 | androidx-test-core (instrumented) | `androidx.test:core` | 1.5.0 |
@@ -41,16 +41,16 @@
 
 | Setting | Value |
 |---------|-------|
-| **compileSdk** | 34 |
+| **compileSdk** | 36 |
 | **minSdk** | 26 |
-| **targetSdk** | 34 |
-| **NDK version** | 26.1.10909125 |
+| **targetSdk** | 36 |
+| **NDK version** | 28.2.13676358 (NDK r28c) |
 | **ABI Filters** | arm64-v8a, armeabi‑v7a, x86_64, x86 |
 | **Java compatibility** | Java 17 (source & target) |
 | **Kotlin** | Not used (no Kotlin plugins declared) |
 | **Build Types** |
 | • `debug` | default debug, no minification |
-| • `release` | `minifyEnabled false`; ProGuard file reference exists but the file is missing, so no code shrinking/obfuscation occurs |
+| • `release` | `minifyEnabled true`, `shrinkResources true`, `proguard-rules.pro` present, `debugSymbolLevel = 'SYMBOL_TABLE'` |
 | **Product Flavors** | None defined – single‑variant app |
 | **Custom Flags** |
 | • C++17 std for native code (`cppFlags "-std=c++17"`)
@@ -64,27 +64,25 @@
 |------------|-------------------|------|
 | INTERNET | normal | Required for network calls |
 | ACCESS_NETWORK_STATE | normal | Allows checking connectivity |
-| FOREGROUND_SERVICE | normal | Needed for media playback service |
-| FOREGROUND_SERVICE_MEDIA_PLAYBACK | normal | Specific to media playback |
 | POST_NOTIFICATIONS | dangerous (API 33+) | Allows posting user‑visible notifications |
 
-*No dangerous storage permissions (READ/WRITE_EXTERNAL_STORAGE) are requested.*
+*Unused `FOREGROUND_SERVICE` and `FOREGROUND_SERVICE_MEDIA_PLAYBACK` permissions were removed in `368e381` (`CS-0040`). No dangerous storage permissions (`READ/WRITE_EXTERNAL_STORAGE`) are requested.*
 
 ### Component Export Settings
 | Component | exported | Intent filter? | Remarks |
 |-----------|----------|----------------|---------|
 | `MainActivity` | true | yes (MAIN/LAUNCHER) | Correct – entry point |
-| `AudioPlaybackActivity` | true | no | Exported without intent filter – likely unnecessary; should be `false` unless accessed from external apps |
-| All other activities (`ItemViewActivity`, `SettingsActivity`, `AddSourceActivity`, `ImportOpmlActivity`, `ExportOpmlActivity`, `WebViewActivity`, `PrivateWebViewActivity`, `VideoPlaybackActivity`, `AboutActivity`) | false | no | Properly non‑exported |
-| `PlaybackService` | false | yes (media session action) | Correct – service is internal; exported false prevents external binding |
+| All other activities (`ItemViewActivity`, `SettingsActivity`, `AddSourceActivity`, `ImportOpmlActivity`, `ExportOpmlActivity`, `WebViewActivity`, `PrivateWebViewActivity`, `AudioPlaybackActivity`, `VideoPlaybackActivity`, `AboutActivity`) | false | no | Properly non‑exported (`AudioPlaybackActivity` hardened to `false` in `368e381`) |
 
-**Finding:** The only questionable export is `AudioPlaybackActivity`. If it is not intended for external invocation, set `android:exported="false"` to tighten the surface.
+*Unused `PlaybackService` manifest registration was removed in `368e381` (`CS-0040`).*
+
+**Finding:** All non-launcher activities are now explicitly `android:exported="false"`.
 
 ## 4. ProGuard / R8 Analysis
 
-- The `release` build type sets `minifyEnabled false`. Consequently, R8/D8 code shrinking and obfuscation are **disabled**.
-- `proguardFiles` references `proguard-android-optimize.txt` and `proguard-rules.pro`, but **no `proguard-rules.pro` file exists** in the repository (search returned no matches). Therefore, even if minification were enabled, there would be no custom keep rules.
-- **Recommendation:** Enable `minifyEnabled true` for release builds and provide a minimal `proguard-rules.pro` that preserves required entry points (e.g., Hilt generated classes, Media3 service). This will protect intellectual property and reduce APK size.
+- The `release` build type sets `minifyEnabled true` and `shrinkResources true`, and sets `ndk.debugSymbolLevel = 'SYMBOL_TABLE'`.
+- `proguardFiles` references `proguard-android-optimize.txt` and `app/proguard-rules.pro`, which is present and maintained for Hilt, Room, Retrofit, Gson, Media3, and native JNI entry points.
+- Release signing follows `[CS-0040.7]` resolution order: explicit environment variables → local `keystore.properties` → parent directory `../aeonflux-keystore/keystore.properties` → ephemeral dummy keystore for CI/batch builds (blocked when `-Paeonflux.requireRealKeystore=true`).
 
 ---
 

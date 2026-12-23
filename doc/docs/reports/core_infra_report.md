@@ -7,7 +7,7 @@
 
 ## Technical Detail
 ### AppDatabase
-- Annotated with `@Database(entities = {...}, version = 4, exportSchema = false)`.
+- Annotated with `@Database(entities = {...}, version = 4, exportSchema = true)` (schema exported to `app/schemas/.../4.json`).
 - Lists all entity classes (sources, articles, keywords, labels, cross‑refs, properties, secrets, settings).
 - Provides abstract DAO accessor methods for each DAO.
 - Defines migration `MIGRATION_3_4` adding a `label` column to the `sources` table.
@@ -15,7 +15,7 @@
 
 ### DatabaseModule
 - Hilt `@Module` installed in `SingletonComponent`.
-- Provides a singleton `AppDatabase` built with `Room.databaseBuilder` using the application context, attaching the seed callback, migration, and `fallbackToDestructiveMigration`.
+- Provides a singleton `AppDatabase` built with `Room.databaseBuilder` using the application context, attaching the seed callback and explicit migrations (`fallbackToDestructiveMigration()` was removed in `368e381` for `[CS-0040.16]`).
 - Supplies singleton DAO instances (`SourceDao`, `ArticleDao`, etc.) and the `CryptographyManager`.
 - Supplies a `DatabaseService` which aggregates the DAOs and crypto manager for higher‑level business logic.
 

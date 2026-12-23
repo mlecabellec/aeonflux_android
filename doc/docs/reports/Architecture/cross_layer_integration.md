@@ -64,7 +64,7 @@ MediaUIGW ..> UI : "Playback error" <<error>>
 | Bridge | Primary Actors | Responsibilities | Typical Call Flow |
 |--------|----------------|------------------|-------------------|
 | **UI → Data** (`UIDataGW`) | `MainActivity`, `UI ViewModel` → `FeedRepository` | Translate UI events (e.g., pull‑to‑refresh, item click) into domain‑level use‑cases. | UI triggers `loadFeeds()`. `UIDataGW` forwards to `FeedRepository` which executes `GetFeedsUseCase`. Results are emitted via `LiveData` back to UI. |
-| **Media → UI** (`MediaUIGW`) | `PlaybackService` → `MainActivity`/`UI ViewModel` | Propagate playback state, errors, and track changes to UI for display and controls. | `PlaybackService` posts `PlaybackState` via `MediaSession` callbacks. `MediaUIGW` forwards to UI observers, updating play/pause button and progress bar. |
+| **Media → UI** (`MediaUIGW`) | `PlaybackService` *(manifest registration removed in `368e381`)* / playback activities → `MainActivity`/`UI ViewModel` | Propagate playback state, errors, and track changes to UI for display and controls. | Playback state is reported via `MediaSession` callbacks / player listeners to update playback controls. |
 | **Networking → Persistence** (`NetPersGW`) | `Retrofit API`/`Network Service` → `Room Database` (`FeedDao`) | Persist freshly fetched feed data, cache media URLs, and update refresh timestamps. | `Network Service` fetches RSS, parses into `FeedEntity` objects, calls `NetPersGW` which writes via `FeedDao`. |
 
 ---

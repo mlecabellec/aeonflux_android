@@ -28,7 +28,7 @@ Beyond standard libraries, several specific build configurations were identified
   - **PMD**: Integrated at a 7.0.0 level with high specificity for Java source file analysis using local ruleset configuration.
   - **Checkstyle**: Defined with version 10.12.5; enforcement of code quality through predefined project stylesheets.
 - **Native / Build Environment**:
-  - Fixed `ndkVersion` (26.1.10909125).
+  - Fixed `ndkVersion` (`28.2.13676358`, NDK r28c) with `compileSdk`/`targetSdk` `36` and 16 KB page alignment (`-Wl,-z,max-page-size=16384`).
   - C++ Standard set to `-std=c++17`.
   - Specialized flags such as `-DANDROID_STL=c++_shared` are applied during CMake processing.
 

@@ -9,7 +9,9 @@
 - **Battery Impact**: Minimal in the foreground because the UI is active, but the lack of a wake lock could lead to unintended pauses when the device enters a low‑power state while the user is still listening.
 
 ### Background Playback
-- **Service Type**: `PlaybackService` extends `MediaLibraryService`, which runs as a foreground service when a notification is posted (`MediaNotificationHelper`). The notification keeps the service alive.
+> **Note (`368e381` / `CS-0040`):** The unused `PlaybackService` manifest registration and `FOREGROUND_SERVICE*` permissions were removed in `368e381`. Any future re-introduction of background playback requires restoring the manifest service declaration, `foregroundServiceType="mediaPlayback"`, and corresponding Play Console declarations.
+
+- **Service Type (historical)**: `PlaybackService` extends `MediaLibraryService`, which runs as a foreground service when a notification is posted (`MediaNotificationHelper`). The notification keeps the service alive.
 - **ExoPlayer**: Still no wake lock; however, a foreground service with an ongoing notification prevents the system from killing the process.
 - **Recommendation**:
   1. Call `player.setWakeMode(context, PowerManager.PARTIAL_WAKE_LOCK);` after creating the ExoPlayer instance to guarantee uninterrupted playback when the screen is off.

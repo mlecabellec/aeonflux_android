@@ -12,9 +12,12 @@ This index serves as the primary navigation hub for all technical reports genera
 ## Navigation Tree
 
 ### 1. System Architecture & Infrastructure
-- [ ] Project Structure Overview ([Link to be updated])
-- [ ] Build Systems & Gradle Configuration ([Link to be updated])
-- [ ] Development Environment Setup
+- [x] Build System & Configuration Analysis ([01_build_system_analysis.md](01_build_system_analysis.md))
+- [x] Gradle System Report ([SystemConfig/gradle_system_report.md](SystemConfig/gradle_system_report.md))
+- [x] Build System Architecture ([Architecture/build-system.md](Architecture/build-system.md))
+- [x] Cross-Layer Integration ([Architecture/cross_layer_integration.md](Architecture/cross_layer_integration.md))
+- [x] Infrastructure Report ([Architecture/infrastructure_report.md](Architecture/infrastructure_report.md))
+- [x] Performance Report ([SystemConfig/performance_report.md](SystemConfig/performance_report.md))
 
 ### 2. Core Database Layer (`core.database`)
 - [x] Entity Definitions (see [Entity Report](entities_report.md))
@@ -22,32 +25,32 @@ This index serves as the primary navigation hub for all technical reports genera
 - [x] Core Infrastructure (see [Core Infra Report](core_infra_report.md))
 
 ### 3. Media Services (`core.media`)
-- [ ] PlaybackService Logic (Media3 / ExoPlayer) (see [PlaybackService Report](PlaybackService.md))
-- [ ] Audio Processing Pipeline (see [AudioSilenceDetector Report](AudioSilenceDetector.md))
-- [ ] Cache Management Strategy
-- [ ] Audio Playback Activity (see [AudioPlaybackActivity Report](audio_playback_activity_report.md))
-- [ ] Video Playback Activity (see [VideoPlaybackActivity Report](video_playback_activity_report.md))
+- [x] PlaybackService Logic (Media3 / ExoPlayer) (see [PlaybackService Report](PlaybackService.md)) *(manifest registration removed in `368e381`)*
+- [x] Audio Processing Pipeline (see [AudioSilenceDetector Report](AudioSilenceDetector.md))
+- [x] Media Notification Helper (see [MediaEngine/MediaNotificationHelper.md](MediaEngine/MediaNotificationHelper.md))
+- [x] Player Engine (see [MediaEngine/PlayerEngine.md](MediaEngine/PlayerEngine.md))
+- [x] Audio Playback Activity (see [AudioPlaybackActivity Detail](UI_Flows/activity_detail_AudioPlaybackActivity.md))
+- [x] Video Playback Activity (see [VideoPlaybackActivity Detail](UI_Flows/activity_detail_VideoPlaybackActivity.md))
 
 ### 4. Application Layer & UI
-- [ ] Hilt Dependency Graph Summary
-- [ ] MainActivity Entry Points (see [Entry Point Report](entry_point_report.md))
-- [ ] View Binding Implementation Audit
-- [ ] Import OPML Activity (see [ImportOpmlActivity Report](import_opml_activity_report.md))
-- [ ] Export OPML Activity (see [ExportOpmlActivity Report](export_opml_activity_report.md))
-- [ ] Settings Activity (see [SettingsActivity Report](settings_activity_report.md))
-- [ ] About Activity (see [AboutActivity Report](about_activity_report.md))
-- [ ] Private WebView Activity (see [PrivateWebViewActivity Report](private_webview_activity_report.md))
-- [ ] WebView Activity (see [WebViewActivity Report](webview_activity_report.md))
-- [ ] Item View Activity (see [ItemViewActivity Report](item_view_activity_report.md))
-- [ ] Add Source Activity (see [AddSourceActivity Report](add_source_activity_report.md))
+- [x] MainActivity Entry Points (see [Entry Point Report](entry_point_report.md))
+- [x] Import OPML Activity (see [ImportOpmlActivity Report](import_opml_activity_report.md))
+- [x] Export OPML Activity (see [ExportOpmlActivity Report](export_opml_activity_report.md))
+- [x] Settings Activity (see [SettingsActivity Report](settings_activity_report.md))
+- [x] About Activity (see [AboutActivity Report](about_activity_report.md))
+- [x] Private WebView Activity (see [PrivateWebViewActivity Report](private_webview_activity_report.md))
+- [x] Item View Activity (see [ItemViewActivity Report](item_view_activity_report.md))
+- [x] Add Source Activity (see [AddSourceActivity Detail](UI_Flows/activity_detail_AddSourceActivity.md))
 
-### 5. Core Utilities
-- [ ] URL Content Detector (see [Core Utility Report](core_utility_report.md))
-- [ ] OPML Parser & Exporter (see [Core Utility Report](core_utility_report.md))
+### 5. Core Utilities & Features
+- [x] URL Content Detector (see [features/UrlContentDetector.md](features/UrlContentDetector.md))
+- [x] RSS Feed Parser (see [features/RssFeedParser.md](features/RssFeedParser.md))
+- [x] RSS Fetch Worker (see [features/RssFetchWorker.md](features/RssFetchWorker.md))
+- [x] Feature Map (see [features/feature_map.md](features/feature_map.md))
 
 ### 6. Infrastructure Reports
-- [ ] **[Audit Log]** Sequential record of all actions performed by the documentation engine.
-- [ ] **[Sequence Diagrams]** PlantUML renderings of critical business flows.
+- [x] **[Navigation Graph]** ([UI_Flows/navigation_graph.md](UI_Flows/navigation_graph.md))
+- [x] **[Sequence Diagrams]** PlantUML sources under `UI_Flows/`, `Architecture/`, `DataLayer/`, `MediaEngine/`, and `features/`.
 
 ---
 
