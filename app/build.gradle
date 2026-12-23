@@ -89,28 +89,21 @@ def hasRealReleaseSigning = resolvedStoreFile != null &&
     releaseKeyPassword != null
 
 def usingDummyKeystore = false
-if (!hasRealReleaseSigning) {
-    if (requireRealKeystore) {
-        throw new GradleException(
-            "[CS-0040.7] Real production keystore required (aeonflux.requireRealKeystore=true), but none found.\n" +
-            "Run './helpers/manage_keystore.sh create' to provision ../aeonflux-keystore/aeonflux-upload.jks."
-        )
-    }
-    def dummyDir = new File(project.buildDir, 'tmp/dummy-keystore')
-    def dummyFile = new File(dummyDir, 'aeonflux-dummy.jks')
-    def dummyAlias = 'aeonflux-dummy'
-    def dummyPass = 'aeonflux-dummy-not-for-play'
-    if (!dummyFile.exists()) {
-        dummyDir.mkdirs()
+def dummyKeystoreFile = new File(project.buildDir, 'tmp/dummy-keystore/aeonflux-dummy.jks')
+def dummyKeystoreAlias = 'aeonflux-dummy'
+def dummyKeystorePass = 'aeonflux-dummy-not-for-play'
+def ensureDummyKeystore = {
+    if (!dummyKeystoreFile.exists()) {
+        dummyKeystoreFile.parentFile.mkdirs()
         def javaHome = System.getenv('JAVA_HOME') ?: System.getProperty('java.home')
         def keytoolExe = new File(javaHome, 'bin/keytool').exists() ? new File(javaHome, 'bin/keytool').absolutePath : 'keytool'
         def proc = [
             keytoolExe, '-genkeypair',
             '-storetype', 'PKCS12',
-            '-keystore', dummyFile.absolutePath,
-            '-storepass', dummyPass,
-            '-alias', dummyAlias,
-            '-keypass', dummyPass,
+            '-keystore', dummyKeystoreFile.absolutePath,
+            '-storepass', dummyKeystorePass,
+            '-alias', dummyKeystoreAlias,
+            '-keypass', dummyKeystorePass,
             '-keyalg', 'RSA',
             '-keysize', '2048',
             '-validity', '365',
@@ -121,13 +114,32 @@ if (!hasRealReleaseSigning) {
             logger.warn("[CS-0040.7] Failed to auto-generate dummy keystore via keytool (exit=${proc.exitValue()}).")
         }
     }
-    if (dummyFile.exists()) {
-        resolvedStoreFile = dummyFile
-        releaseStorePassword = dummyPass
-        releaseKeyAlias = dummyAlias
-        releaseKeyPassword = dummyPass
+}
+
+if (!hasRealReleaseSigning) {
+    if (requireRealKeystore) {
+        throw new GradleException(
+            "[CS-0040.7] Real production keystore required (aeonflux.requireRealKeystore=true), but none found.\n" +
+            "Run './helpers/manage_keystore.sh create' to provision ../aeonflux-keystore/aeonflux-upload.jks."
+        )
+    }
+    ensureDummyKeystore()
+    if (dummyKeystoreFile.exists()) {
+        resolvedStoreFile = dummyKeystoreFile
+        releaseStorePassword = dummyKeystorePass
+        releaseKeyAlias = dummyKeystoreAlias
+        releaseKeyPassword = dummyKeystorePass
         usingDummyKeystore = true
-        keystoreSourceLabel = "DUMMY EPHEMERAL (${dummyFile.absolutePath})"
+        keystoreSourceLabel = "DUMMY EPHEMERAL (${dummyKeystoreFile.absolutePath})"
+    }
+}
+
+// Re-create the ephemeral dummy keystore if a `clean` task removed app/build/ during the same invocation.
+tasks.configureEach { task ->
+    if (task.name == 'validateSigningRelease' && usingDummyKeystore) {
+        task.doFirst {
+            ensureDummyKeystore()
+        }
     }
 }
 
