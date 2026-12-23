@@ -10,7 +10,7 @@ This directory details coding rules and static quality checks.
 
 ## Related Configuration Files
 
-* [Java Android Rules](../../../.antigravity/rules/01-java-android-rules.md) - The rules governing Antigravity development.
-* [Clean Code Rules](../../../.antigravity/rules/03-architecture-clean-code.md) - Design pattern guidelines.
-* [Testing Rules](../../../.antigravity/rules/04-testing-enforcement.md) - Quality targets and standards.
+* [Java Android Rules (CS-0030)](../architecture/CS-0030.md) - Java 17 coding standards (`.antigravity/rules/01-java-android-rules.md`).
+* [Clean Code & Quality Rules (CS-0010)](../architecture/CS-0010.md) - Design pattern and traceability guidelines (`.antigravity/rules/03-architecture-clean-code.md`).
+* [AI & Testing Enforcement Rules (CS-0020)](../architecture/CS-0020.md) - Quality targets and empirical verification standards (`.antigravity/rules/04-testing-enforcement.md`).
 
