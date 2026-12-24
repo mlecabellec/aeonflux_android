@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "updated_at": "2026-12-23",
-  "application_id": "com.aeonflux.app",
+  "application_id": "com.aeonflux",
   "app_name": "AeonFlux",
   "license": "Apache-2.0",
   "distribution": {

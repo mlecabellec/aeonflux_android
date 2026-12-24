@@ -1,6 +1,6 @@
 # Google Play Publication Guide & Release Readiness
 
-This section documents all **administrative**, **policy**, and **technical** requirements, constraints, and audit findings required to prepare **AeonFlux** (`com.aeonflux.app`) for its first publication on the Google Play Store.
+This section documents all **administrative**, **policy**, and **technical** requirements, constraints, and audit findings required to prepare **AeonFlux** (`com.aeonflux`) for its first publication on the Google Play Store.
 
 ---
 

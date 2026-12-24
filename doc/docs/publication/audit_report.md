@@ -2,7 +2,7 @@
 
 **Audit Date:** 2026-12-23  
 **Reviewed Commit:** `b7cca50` (`master`)  
-**Application ID:** `com.aeonflux.app` (`versionCode = 1`, `versionName = "1.0.0"`)
+**Application ID:** `com.aeonflux` (`versionCode = 1`, `versionName = "1.0.0"`)
 
 ---
 

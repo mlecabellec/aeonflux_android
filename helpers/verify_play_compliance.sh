@@ -7,7 +7,15 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
-ARTIFACT_PATH="${1:-$ROOT_DIR/app/build/outputs/bundle/release/app-release.aab}"
+ARTIFACT_PATH="$ROOT_DIR/app/build/outputs/bundle/release/app-release.aab"
+STRICT_MODE=false
+
+for arg in "$@"; do
+    case "$arg" in
+        --strict) STRICT_MODE=true ;;
+        *)        ARTIFACT_PATH="$arg" ;;
+    esac
+done
 
 FAILURES=0
 
@@ -114,8 +122,105 @@ if [ -f "$ARTIFACT_PATH" ]; then
     else
         warn "Neither readelf nor llvm-readelf found; skipping binary ELF alignment check"
     fi
+
+    # 8. [Play Console] Mandatory arm64-v8a 64-bit ABI & embedded native debug symbols
+    AAB_ENTRIES="$(unzip -l "$ARTIFACT_PATH" 2>/dev/null || true)"
+    if grep -q 'lib/arm64-v8a/' <<< "$AAB_ENTRIES"; then
+        pass "Play Console: 64-bit arm64-v8a ABI present in artifact"
+    else
+        fail "Play Console: Missing mandatory 64-bit arm64-v8a ABI in artifact"
+    fi
+    if [[ "$ARTIFACT_PATH" == *.aab ]]; then
+        if grep -q 'BUNDLE-METADATA/com.android.tools.build.debugsymbols/' <<< "$AAB_ENTRIES"; then
+            pass "Play Console: Native debug symbols embedded in AAB (BUNDLE-METADATA/.../debugsymbols)"
+        else
+            warn "Play Console: No native debug symbols embedded in AAB"
+        fi
+    fi
+
+    # 9. [Play Console] Signature & non-dummy upload key verification
+    if command -v jarsigner >/dev/null 2>&1; then
+        if jarsigner -verify "$ARTIFACT_PATH" >/dev/null 2>&1; then
+            pass "Play Console: Archive signature verified via jarsigner"
+        else
+            fail "Play Console: Archive signature verification failed (jarsigner)"
+        fi
+    fi
+    if command -v keytool >/dev/null 2>&1; then
+        CERT_OUT="$(LC_ALL=C keytool -printcert -jarfile "$ARTIFACT_PATH" 2>/dev/null || true)"
+        if printf '%s\n' "$CERT_OUT" | grep -qE 'AeonFlux CI Dummy|Android Debug'; then
+            if [ "$STRICT_MODE" = true ]; then
+                fail "Play Console (--strict): Artifact signed with dummy/debug certificate (cannot upload to Play)"
+            else
+                warn "Play Console: Artifact signed with dummy/debug certificate (DO NOT upload to Play)"
+            fi
+        elif printf '%s\n' "$CERT_OUT" | grep -q 'Owner:'; then
+            pass "Play Console: Signed with non-dummy upload certificate"
+        fi
+    fi
+
+    # 10. [Play Console] bundletool validate if available
+    if [[ "$ARTIFACT_PATH" == *.aab ]] && command -v bundletool >/dev/null 2>&1; then
+        if bundletool validate --bundle="$ARTIFACT_PATH" >/dev/null 2>&1; then
+            pass "Play Console: bundletool validate passed"
+        else
+            fail "Play Console: bundletool validate failed"
+        fi
+    fi
 else
     warn "Artifact not found at $ARTIFACT_PATH (skipping binary size & ELF alignment check)"
+fi
+
+# 11. [Play Console] Package ID, versionCode, versionName & R8 mapping
+APP_ID=$(grep -E '^\s*applicationId\s*=?\s*' "$ROOT_DIR/app/build.gradle" | head -n 1 | sed -E "s/.*applicationId\s*=?\s*['\"]([^'\"]+)['\"].*/\1/" || true)
+VER_CODE=$(grep -E '^\s*versionCode\s*=?\s*[0-9]+' "$ROOT_DIR/app/build.gradle" | head -n 1 | sed -E 's/.*versionCode\s*=?\s*([0-9]+).*/\1/' || true)
+VER_NAME=$(grep -E '^\s*versionName\s*=?\s*' "$ROOT_DIR/app/build.gradle" | head -n 1 | sed -E "s/.*versionName\s*=?\s*['\"]([^'\"]+)['\"].*/\1/" || true)
+if [ -n "$APP_ID" ] && [[ "$APP_ID" != com.example.* ]] && [[ "$APP_ID" == *.* ]]; then
+    pass "Play Console: Valid applicationId=$APP_ID (versionName=${VER_NAME:-?}, versionCode=${VER_CODE:-?})"
+else
+    fail "Play Console: Invalid or placeholder applicationId='$APP_ID'"
+fi
+if [ "${VER_CODE:-0}" -ge 1 ] && [ -n "$VER_NAME" ]; then
+    pass "Play Console: versionCode=$VER_CODE (>= 1) and versionName='$VER_NAME'"
+else
+    fail "Play Console: Invalid versionCode='${VER_CODE:-}' or empty versionName"
+fi
+if [ -s "$ROOT_DIR/app/build/outputs/mapping/release/mapping.txt" ]; then
+    pass "Play Console: R8 deobfuscation mapping.txt present and non-empty"
+else
+    warn "Play Console: Release R8 mapping.txt not found (run bundleRelease first)"
+fi
+
+# 12. [Play Console] Merged release manifest audit (debuggable, AD_ID, restricted permissions)
+MERGED_RELEASE_MANIFEST="$ROOT_DIR/app/build/intermediates/merged_manifest/release/processReleaseMainManifest/AndroidManifest.xml"
+AUDIT_MANIFEST="$MANIFEST"
+[ -f "$MERGED_RELEASE_MANIFEST" ] && AUDIT_MANIFEST="$MERGED_RELEASE_MANIFEST"
+
+if grep -q 'android:debuggable="true"' "$AUDIT_MANIFEST"; then
+    fail "Play Console: android:debuggable=\"true\" found in $(basename "$AUDIT_MANIFEST")"
+else
+    pass "Play Console: android:debuggable is not enabled in $(basename "$AUDIT_MANIFEST")"
+fi
+if grep -q 'com.google.android.gms.permission.AD_ID' "$AUDIT_MANIFEST"; then
+    fail "Play Console: AD_ID permission found in manifest (conflicts with declarations.json)"
+else
+    pass "Play Console: No AD_ID permission declared (matches declarations.json)"
+fi
+RESTRICTED_PERMS=$(grep -oE 'android\.permission\.(READ_MEDIA_[A-Z]+|MANAGE_EXTERNAL_STORAGE|QUERY_ALL_PACKAGES|REQUEST_INSTALL_PACKAGES|ACCESS_FINE_LOCATION|ACCESS_BACKGROUND_LOCATION|CAMERA|RECORD_AUDIO|FOREGROUND_SERVICE_[A-Z_]+|SCHEDULE_EXACT_ALARM|USE_EXACT_ALARM)' "$AUDIT_MANIFEST" | sort -u | tr '\n' ',' | sed 's/,$//' || true)
+if [ -n "$RESTRICTED_PERMS" ]; then
+    warn "Play Console: Restricted/sensitive permissions detected ($RESTRICTED_PERMS) — ensure Play Console declarations match"
+else
+    pass "Play Console: Zero restricted/sensitive permissions in manifest"
+fi
+
+# 13. [Play Console] Store policy & graphic assets presence
+if [ -s "$ROOT_DIR/PRIVACY_POLICY.md" ] && \
+   [ -s "$ROOT_DIR/doc/docs/publication/data_safety_declaration.csv" ] && \
+   [ -s "$ROOT_DIR/doc/docs/publication/assets/play_store_icon_512x512.png" ] && \
+   [ -s "$ROOT_DIR/doc/docs/publication/assets/feature_graphic_1024x500.png" ]; then
+    pass "Play Console: Privacy policy, Data Safety CSV, and core store graphics present"
+else
+    warn "Play Console: One or more store listing/policy files missing under PRIVACY_POLICY.md / doc/docs/publication/"
 fi
 
 echo "=== Verification Summary: $FAILURES failure(s) ==="

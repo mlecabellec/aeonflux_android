@@ -1,6 +1,6 @@
 # Google Play Console Declarations — AeonFlux
 
-**Application ID:** `com.aeonflux.app`  
+**Application ID:** `com.aeonflux`  
 **Model:** Free & Open-Source Forever (Apache License 2.0)  
 **Machine-Readable Source of Truth:** [`declarations.json`](declarations.json)  
 **Data Safety CSV Import File:** [`data_safety_declaration.csv`](data_safety_declaration.csv)  

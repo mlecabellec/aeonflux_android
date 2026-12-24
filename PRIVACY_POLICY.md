@@ -1,7 +1,7 @@
 # Privacy Policy — AeonFlux Android Client
 
 **Effective Date:** December 23, 2026  
-**Application:** AeonFlux (`com.aeonflux.app`)  
+**Application:** AeonFlux (`com.aeonflux`)  
 **License:** Free and Open-Source Software (Apache License 2.0 — free forever, no ads, no paid tiers)
 
 ---

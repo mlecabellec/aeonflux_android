@@ -1,6 +1,6 @@
 # Administrative & Google Play Console Publication Guide
 
-This guide covers every administrative step, policy declaration, asset specification, and recommended field value for publishing **AeonFlux** (`com.aeonflux.app`) on the Google Play Developer Console.
+This guide covers every administrative step, policy declaration, asset specification, and recommended field value for publishing **AeonFlux** (`com.aeonflux`) on the Google Play Developer Console.
 
 ---
 

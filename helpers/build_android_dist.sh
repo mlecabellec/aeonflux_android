@@ -37,6 +37,7 @@ RUN_VERIFY=true
 AUTO_SETUP=true
 KEYSTORE_MODE="auto"        # auto | real | dummy | ci
 REQUIRE_REAL_KEYSTORE=false
+PACKAGE_NAME=""             # auto-resolved from applicationId in app/build.gradle
 DIST_DIR=""
 GRADLE_CACHE_DIR="${GRADLE_USER_HOME:-$HOME/.gradle}"
 MAX_WORKERS="${AEONFLUX_MAX_WORKERS:-}"
@@ -185,6 +186,7 @@ Build Variants & Packaging:
   --format <fmt>            Output format: aab | apk | both (default: $FORMAT)
   --clean                   Run Gradle clean before/with build tasks
   --no-clean                Incremental build without clean (default)
+  --package-name <id>       Override output artifact base name (default: applicationId from app/build.gradle)
   --dist-dir <dir>          Copy built AAB/APK/mapping/symbols to <dir> (e.g. ./dist)
 
 Tests & Verification:
@@ -327,6 +329,8 @@ parse_args() {
                 DO_CLEAN=true; shift ;;
             --no-clean)
                 DO_CLEAN=false; shift ;;
+            --package-name)
+                PACKAGE_NAME="${2:?Missing value for --package-name}"; shift 2 ;;
             --dist-dir)
                 DIST_DIR="${2:?Missing path for --dist-dir}"; shift 2 ;;
             --test)
@@ -903,26 +907,56 @@ step_package() {
         exit 1
     fi
 
-    # Collect generated artifacts matching requested variant/format
+    # Resolve package-based artifact naming (default: applicationId from app/build.gradle)
+    local pkg_name="${PACKAGE_NAME:-$(extract_gradle_value applicationId)}"
+    [ -z "$pkg_name" ] && pkg_name="com.aeonflux"
+
+    # Collect generated artifacts matching requested variant/format, naming outputs after app package
     local candidates=()
     if [ "$add_release" = true ]; then
         if [ "$FORMAT" = "aab" ] || [ "$FORMAT" = "both" ]; then
-            candidates+=("$ROOT_DIR/app/build/outputs/bundle/release/app-release.aab")
+            local raw_aab="$ROOT_DIR/app/build/outputs/bundle/release/app-release.aab"
+            local named_aab="$ROOT_DIR/app/build/outputs/bundle/release/${pkg_name}.aab"
+            if [ -f "$raw_aab" ]; then
+                [ "$DRY_RUN" = false ] && cp -f "$raw_aab" "$named_aab"
+                candidates+=("$named_aab")
+            elif [ "$DRY_RUN" = true ]; then
+                candidates+=("$named_aab")
+            fi
         fi
         if [ "$FORMAT" = "apk" ] || [ "$FORMAT" = "both" ]; then
-            candidates+=("$ROOT_DIR/app/build/outputs/apk/release/app-release.apk")
+            local raw_apk="$ROOT_DIR/app/build/outputs/apk/release/app-release.apk"
+            local named_apk="$ROOT_DIR/app/build/outputs/apk/release/${pkg_name}.apk"
+            if [ -f "$raw_apk" ]; then
+                [ "$DRY_RUN" = false ] && cp -f "$raw_apk" "$named_apk"
+                candidates+=("$named_apk")
+            fi
         fi
-        candidates+=(
-            "$ROOT_DIR/app/build/outputs/mapping/release/mapping.txt"
-            "$ROOT_DIR/app/build/outputs/native-debug-symbols/release/native-debug-symbols.zip"
-        )
+        if [ -f "$ROOT_DIR/app/build/outputs/mapping/release/mapping.txt" ]; then
+            local named_map="$ROOT_DIR/app/build/outputs/mapping/release/${pkg_name}-mapping.txt"
+            [ "$DRY_RUN" = false ] && cp -f "$ROOT_DIR/app/build/outputs/mapping/release/mapping.txt" "$named_map"
+            candidates+=("$named_map")
+        fi
+        if [ -f "$ROOT_DIR/app/build/outputs/native-debug-symbols/release/native-debug-symbols.zip" ]; then
+            candidates+=("$ROOT_DIR/app/build/outputs/native-debug-symbols/release/native-debug-symbols.zip")
+        fi
     fi
     if [ "$add_debug" = true ]; then
         if [ "$FORMAT" = "aab" ] || [ "$FORMAT" = "both" ]; then
-            candidates+=("$ROOT_DIR/app/build/outputs/bundle/debug/app-debug.aab")
+            local raw_dbg_aab="$ROOT_DIR/app/build/outputs/bundle/debug/app-debug.aab"
+            local named_dbg_aab="$ROOT_DIR/app/build/outputs/bundle/debug/${pkg_name}-debug.aab"
+            if [ -f "$raw_dbg_aab" ]; then
+                [ "$DRY_RUN" = false ] && cp -f "$raw_dbg_aab" "$named_dbg_aab"
+                candidates+=("$named_dbg_aab")
+            fi
         fi
         if [ "$FORMAT" = "apk" ] || [ "$FORMAT" = "both" ]; then
-            candidates+=("$ROOT_DIR/app/build/outputs/apk/debug/app-debug.apk")
+            local raw_dbg_apk="$ROOT_DIR/app/build/outputs/apk/debug/app-debug.apk"
+            local named_dbg_apk="$ROOT_DIR/app/build/outputs/apk/debug/${pkg_name}-debug.apk"
+            if [ -f "$raw_dbg_apk" ]; then
+                [ "$DRY_RUN" = false ] && cp -f "$raw_dbg_apk" "$named_dbg_apk"
+                candidates+=("$named_dbg_apk")
+            fi
         fi
     fi
     for f in "${candidates[@]}"; do
@@ -931,6 +965,9 @@ step_package() {
             local sz
             sz="$(du -h "$f" | cut -f1)"
             ok "Artifact: ${f#$ROOT_DIR/} ($sz)"
+        elif [ "$DRY_RUN" = true ]; then
+            BUILT_ARTIFACTS+=("$f")
+            ok "Artifact (dry-run): ${f#$ROOT_DIR/}"
         fi
     done
 
@@ -949,15 +986,23 @@ step_verify_and_export() {
         return 0
     fi
 
-    local release_aab="$ROOT_DIR/app/build/outputs/bundle/release/app-release.aab"
-    local release_apk="$ROOT_DIR/app/build/outputs/apk/release/app-release.apk"
+    local pkg_name="${PACKAGE_NAME:-$(extract_gradle_value applicationId)}"
+    [ -z "$pkg_name" ] && pkg_name="com.aeonflux"
+    local release_aab="$ROOT_DIR/app/build/outputs/bundle/release/${pkg_name}.aab"
+    [ -f "$release_aab" ] || release_aab="$ROOT_DIR/app/build/outputs/bundle/release/app-release.aab"
+    local release_apk="$ROOT_DIR/app/build/outputs/apk/release/${pkg_name}.apk"
+    [ -f "$release_apk" ] || release_apk="$ROOT_DIR/app/build/outputs/apk/release/app-release.apk"
     local target_verify=""
     [ -f "$release_aab" ] && target_verify="$release_aab" || { [ -f "$release_apk" ] && target_verify="$release_apk"; }
 
     if [ "$RUN_VERIFY" = true ] && [ -n "$target_verify" ]; then
         if [ -f "$SCRIPT_DIR/verify_play_compliance.sh" ]; then
             chmod +x "$SCRIPT_DIR/verify_play_compliance.sh" 2>/dev/null || true
-            if run_cmd "$SCRIPT_DIR/verify_play_compliance.sh" "$target_verify"; then
+            local verify_args=("$target_verify")
+            if [ "$PROFILE" = "android-ready" ] || [ "$REQUIRE_REAL_KEYSTORE" = true ]; then
+                verify_args+=("--strict")
+            fi
+            if run_cmd "$SCRIPT_DIR/verify_play_compliance.sh" "${verify_args[@]}"; then
                 ok "CS-0040 Google Play compliance passed."
             else
                 err "CS-0040 Google Play compliance failed!"
@@ -1004,13 +1049,13 @@ extract_gradle_value() {
 artifact_role_label() {
     local file="$1"
     case "$file" in
-        */app-release.aab)         echo "Release App Bundle (AAB) — Primary Google Play Store upload" ;;
-        */app-release.apk)         echo "Release APK — Direct sideload / QA distribution" ;;
-        */app-debug.aab)           echo "Debug App Bundle (AAB) — Internal testing only" ;;
-        */app-debug.apk)           echo "Debug APK — Local development / QA testing" ;;
-        */mapping.txt)             echo "R8 ProGuard Mapping — Upload to Play Console for crash deobfuscation" ;;
-        */native-debug-symbols.zip) echo "Native Debug Symbols — Upload to Play Console for C/C++ crash symbolication" ;;
-        *)                         echo "Build Artifact" ;;
+        */bundle/release/*.aab)     echo "Release App Bundle (AAB) — Primary Google Play Store upload" ;;
+        */apk/release/*.apk)        echo "Release APK — Direct sideload / QA distribution" ;;
+        */bundle/debug/*.aab)       echo "Debug App Bundle (AAB) — Internal testing only" ;;
+        */apk/debug/*.apk)          echo "Debug APK — Local development / QA testing" ;;
+        *mapping.txt)               echo "R8 ProGuard Mapping — Upload to Play Console for crash deobfuscation" ;;
+        *native-debug-symbols.zip)  echo "Native Debug Symbols — Upload to Play Console for C/C++ crash symbolication" ;;
+        *)                          echo "Build Artifact" ;;
     esac
 }
 
@@ -1052,10 +1097,11 @@ describe_artifact_for_publication() {
         fi
 
         if command -v unzip >/dev/null 2>&1; then
-            local abis
-            abis="$(unzip -l "$file" 2>/dev/null | grep -oE 'lib/(arm64-v8a|armeabi-v7a|x86_64|x86)/' | cut -d'/' -f2 | sort -u | tr '\n' ',' | sed 's/,$//' || true)"
+            local archive_entries abis
+            archive_entries="$(unzip -l "$file" 2>/dev/null || true)"
+            abis="$(grep -oE 'lib/(arm64-v8a|armeabi-v7a|x86_64|x86)/' <<< "$archive_entries" | cut -d'/' -f2 | sort -u | tr '\n' ',' | sed 's/,$//' || true)"
             [ -n "$abis" ] && log_raw "      Native ABIs: $abis"
-            if [[ "$file" == *.aab ]] && unzip -l "$file" 2>/dev/null | grep -q 'BUNDLE-METADATA/com.android.tools.build.debugsymbols'; then
+            if [[ "$file" == *.aab ]] && grep -q 'BUNDLE-METADATA/com.android.tools.build.debugsymbols' <<< "$archive_entries"; then
                 log_raw "      Debug Syms : Embedded in AAB (BUNDLE-METADATA/.../debugsymbols)"
             fi
         fi
