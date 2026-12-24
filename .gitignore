@@ -38,3 +38,19 @@ keystore.properties
 # Scratch directory
 scratch/
 
+# Distribution & transient build/log artifacts
+/dist/
+dist/
+logs/
+*.aab
+*.apk
+*.apks
+mapping.txt
+native-debug-symbols.zip
+*.log
+*.tmp
+*.bak
+*.hprof
+hs_err_pid*.log
+replay_pid*.log
+
